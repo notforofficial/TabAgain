@@ -379,6 +379,23 @@ public enum RestoreCommandArguments {
         )
     }
 
+    public static func buildForAllTabs(
+        sessionPath: String,
+        skipAlreadyOpen: Bool,
+        windowPlacement: WindowPlacement = .currentScreen,
+        delaySeconds: Int
+    ) -> [String] {
+        build(
+            sessionPath: sessionPath,
+            dryRun: false,
+            skipAlreadyOpen: skipAlreadyOpen,
+            windowPlacement: windowPlacement,
+            activeTabsOnly: false,
+            delaySeconds: delaySeconds,
+            includeActiveOnly: false
+        )
+    }
+
     private static func build(
         sessionPath: String,
         dryRun: Bool,

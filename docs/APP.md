@@ -2,7 +2,7 @@
 
 ## Goal
 
-Build a local-only macOS GUI for saving, previewing, and restoring Microsoft Edge reading sessions while preserving the existing shell and AppleScript workflow. The user-facing app name is TabAgain; the CLI remains usable for debugging and automation.
+Build a local-only macOS GUI for saving and reopening Microsoft Edge reading sessions while preserving the existing shell and AppleScript workflow. The user-facing app name is TabAgain; the CLI remains usable for debugging and automation.
 
 ## MVP Scope
 
@@ -12,11 +12,11 @@ Build a local-only macOS GUI for saving, previewing, and restoring Microsoft Edg
 - Save selected Edge windows by stable Edge window ID, with `--windows 1,3` retained for CLI compatibility.
 - List saved session JSON files newest first.
 - Decode and show metadata: `createdAt`, `windowCount`, `tabCount`, `edgeVersion`, and `macOSVersion`.
-- Preview a selected session by calling `restore-edge-session.sh --dry-run`.
-- Restore a selected session by calling `restore-edge-session.sh`.
+- Open selected tabs through a temporary filtered session JSON.
+- Open every tab in the selected session by calling `restore-edge-session.sh` with the original session JSON.
 - Expose restore options for `--dedupe` and `--window-placement`.
-- Expose safer restore pacing options for `--active-only` and `--delay`.
-- Show stdout/stderr and clear errors in the UI.
+- Expose the restore pacing option `--delay`.
+- Show clear status messages and retain stdout/stderr for error details.
 
 ## Storage Locations
 
@@ -38,7 +38,7 @@ EDGE_READING_SESSION_LOGS_DIR
 ```
 
 User data must not be stored inside the `.app` bundle. Filtered selected-tab
-session files are removed after each preview/open command; the Settings cleanup
+session files are removed after each open command; the Settings cleanup
 control remains available for leftovers from interrupted or older runs.
 
 ## SwiftUI Implementation Approach
@@ -86,7 +86,7 @@ See `docs/PACKAGING.md` for command examples.
 
 The GUI does not add background networking, telemetry, analytics, cloud sync, or remote APIs. The Help menu has explicit commands that open the project's GitHub page or latest Release page in the user's default browser. It does not read Edge profile databases and does not access cookies, passwords, tokens, localStorage, sessionStorage, browsing history, or form contents.
 
-Active-tabs-only and delayed restore modes only change URL opening scope and pacing. They do not bypass Cloudflare, CAPTCHA, MFA, SSO, VPN, proxy, or site risk checks.
+Delayed opening only changes URL opening pace. It does not bypass Cloudflare, CAPTCHA, MFA, SSO, VPN, proxy, or site risk checks.
 
 Session JSON and restore logs may still contain sensitive URLs, query parameters, page titles, or local file paths. Treat Application Support `sessions/` and `logs/` as private user data.
 

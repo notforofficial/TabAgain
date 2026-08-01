@@ -128,15 +128,15 @@ import Testing
 @Test func everySupportedLanguageTranslatesPrimaryInterfaceText() {
     let interfaceText = [
         "Follow System",
-        "App Language",
+        "Choose Language",
         "Language",
         "Save and reopen your Edge reading windows and tabs.",
         "Settings",
         "Save Windows",
         "Open Saved Tabs",
-        "Full Restore",
         "Session name",
         "Refresh Edge Windows",
+        "Refresh Saved Sessions",
         "Select All",
         "Select None",
         "%d selected",
@@ -144,9 +144,12 @@ import Testing
         "Window",
         "Tabs",
         "Active Tab",
+        "No Edge windows loaded. Click",
+        "to refresh.",
+        "No Edge windows loaded. Click the refresh icon to refresh.",
         "Select All Tabs",
-        "Preview Selected Tabs",
         "Open Selected Tabs",
+        "Open All Tabs",
         "Refresh",
         "Session",
         "Delete Session",
@@ -155,8 +158,6 @@ import Testing
         "Move to Trash",
         "Active",
         "Title",
-        "Preview Selected Session",
-        "Restore Selected Session",
         "Delay",
         "Delay between restored tabs",
         "Ready.",
@@ -167,7 +168,6 @@ import Testing
         "Current screen",
         "Saved window positions",
         "Main display",
-        "Restore active tabs only for full restore",
         "Storage",
         "Sessions",
         "Logs",
@@ -486,12 +486,11 @@ import Testing
     #expect(arguments == ["--dry-run", "--dedupe", "--window-placement", "main-display", "--active-only", "--delay", "3", "/tmp/session.json"])
 }
 
-@Test func fullRestoreWithoutActiveOnlyRestoresAllTabs() {
-    let arguments = RestoreCommandArguments.build(
+@Test func allTabOpenArgumentsAlwaysRestoreEverySavedTab() {
+    let arguments = RestoreCommandArguments.buildForAllTabs(
         sessionPath: "/tmp/session.json",
         skipAlreadyOpen: false,
         windowPlacement: .currentScreen,
-        activeTabsOnly: false,
         delaySeconds: 0
     )
 

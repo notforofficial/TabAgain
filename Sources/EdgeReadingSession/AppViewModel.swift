@@ -16,7 +16,6 @@ struct AppOutputSheet: Identifiable, Equatable {
 
 private enum ScriptOutputPresentation {
     case status(successMessage: String, restoreVerb: String? = nil)
-    case preview(title: String, successMessage: String)
 }
 
 @MainActor
@@ -30,11 +29,11 @@ final class AppViewModel: ObservableObject {
     @Published var selectedSavedTabIDs: Set<SavedTabID> = []
     @Published var skipAlreadyOpen: Bool = false
     @Published var windowPlacement: RestoreCommandArguments.WindowPlacement = .currentScreen
-    @Published var activeTabsOnly: Bool = false
     @Published var restoreDelaySeconds: Int = 0
     @Published var appLanguage: AppLanguage = .system
     @Published var statusMessage: String = "Ready."
     @Published var outputSheet: AppOutputSheet?
+    @Published var isSettingsPresented: Bool = false
     @Published var isRunning: Bool = false
 
     let storagePaths: AppStoragePaths
@@ -92,6 +91,14 @@ final class AppViewModel: ObservableObject {
 
         loadRestoreDefaults()
         refreshSessions()
+    }
+
+    func presentSettings() {
+        isSettingsPresented = true
+    }
+
+    func dismissSettings() {
+        isSettingsPresented = false
     }
 
     func refreshSessions(selectNewestIfNeeded: Bool = true) {
@@ -195,11 +202,6 @@ final class AppViewModel: ObservableObject {
     func setDefaultWindowPlacement(_ value: RestoreCommandArguments.WindowPlacement) {
         windowPlacement = value
         userDefaults.set(value.rawValue, forKey: SettingsKey.defaultWindowPlacement)
-    }
-
-    func setDefaultActiveOnlyFullRestore(_ value: Bool) {
-        activeTabsOnly = value
-        userDefaults.set(value, forKey: SettingsKey.defaultActiveOnlyFullRestore)
     }
 
     func setDefaultRestoreDelaySeconds(_ value: Int) {
@@ -356,9 +358,9 @@ final class AppViewModel: ObservableObject {
         }
     }
 
-    func previewSelectedSession() {
+    func openAllTabs() {
         guard let selectedSession else {
-            statusMessage = localization.text("Select a session to preview.")
+            statusMessage = localization.text("Select a session to open.")
             return
         }
         guard let scripts else {
@@ -366,50 +368,10 @@ final class AppViewModel: ObservableObject {
             return
         }
 
-        let arguments = RestoreCommandArguments.build(
-            sessionPath: selectedSession.url.path,
-            dryRun: true,
-            skipAlreadyOpen: skipAlreadyOpen,
-            windowPlacement: windowPlacement,
-            activeTabsOnly: activeTabsOnly,
-            delaySeconds: restoreDelaySeconds
-        )
-        let restoreMode = localization.text(activeTabsOnly ? "active tabs only" : "all tabs")
-        let placement = localizedWindowPlacement(windowPlacement)
-        let prefix = """
-        \(localization.text("Restore mode: %@", restoreMode))
-        \(localization.text("Window placement: %@", placement))
-        \(localization.text("Delay between restored tabs: %d second(s)", restoreDelaySeconds))
-
-        """
-
-        runScript(
-            scripts.restoreScript,
-            arguments: arguments,
-            refreshAfterSuccess: false,
-            outputPrefix: prefix,
-            presentation: .preview(
-                title: localization.text("Preview Selected Session"),
-                successMessage: localization.text("Preview ready.")
-            )
-        )
-    }
-
-    func restoreSelectedSession() {
-        guard let selectedSession else {
-            statusMessage = localization.text("Select a session to restore.")
-            return
-        }
-        guard let scripts else {
-            statusMessage = localization.text("Scripts are not available.")
-            return
-        }
-
-        let arguments = RestoreCommandArguments.build(
+        let arguments = RestoreCommandArguments.buildForAllTabs(
             sessionPath: selectedSession.url.path,
             skipAlreadyOpen: skipAlreadyOpen,
             windowPlacement: windowPlacement,
-            activeTabsOnly: activeTabsOnly,
             delaySeconds: restoreDelaySeconds
         )
 
@@ -418,18 +380,14 @@ final class AppViewModel: ObservableObject {
             arguments: arguments,
             refreshAfterSuccess: true,
             presentation: .status(
-                successMessage: localization.text("Restore completed."),
-                restoreVerb: "Restored"
+                successMessage: localization.text("Opened all saved tabs."),
+                restoreVerb: "Opened"
             )
         )
     }
 
-    func previewSelectedTabs() {
-        runSelectedTabs(dryRun: true)
-    }
-
     func openSelectedTabs() {
-        runSelectedTabs(dryRun: false)
+        runSelectedTabs()
     }
 
     private func loadSelectedSessionDetails(resetTabSelection: Bool) {
@@ -460,13 +418,11 @@ final class AppViewModel: ObservableObject {
         } else {
             windowPlacement = .currentScreen
         }
-        activeTabsOnly = userDefaults.bool(forKey: SettingsKey.defaultActiveOnlyFullRestore)
-
         let delay = userDefaults.object(forKey: SettingsKey.defaultRestoreDelaySeconds) as? Int ?? 0
         setDefaultRestoreDelaySeconds(delay)
     }
 
-    private func runSelectedTabs(dryRun: Bool) {
+    private func runSelectedTabs() {
         guard let scripts else {
             statusMessage = localization.text("Scripts are not available.")
             return
@@ -489,16 +445,12 @@ final class AppViewModel: ObservableObject {
             )
             let arguments = RestoreCommandArguments.buildForSelectedTabs(
                 sessionPath: filteredURL.path,
-                dryRun: dryRun,
                 skipAlreadyOpen: skipAlreadyOpen,
                 windowPlacement: windowPlacement,
                 delaySeconds: restoreDelaySeconds
             )
-            let actionText = localization.text(
-                dryRun ? "Previewing selected tabs only." : "Opening selected tabs only."
-            )
             let prefix = """
-            \(actionText)
+            \(localization.text("Opening selected tabs only."))
             \(localization.text("Temporary filtered session (removed after command): %@", filteredURL.path))
 
             """
@@ -508,15 +460,10 @@ final class AppViewModel: ObservableObject {
                 refreshAfterSuccess: false,
                 outputPrefix: prefix,
                 cleanupURLs: [filteredURL],
-                presentation: dryRun
-                    ? .preview(
-                        title: localization.text("Preview Selected Tabs"),
-                        successMessage: localization.text("Preview ready.")
-                    )
-                    : .status(
-                        successMessage: localization.text("Opened %d selected tab(s).", selectedTabCount),
-                        restoreVerb: "Opened"
-                    )
+                presentation: .status(
+                    successMessage: localization.text("Opened %d selected tab(s).", selectedTabCount),
+                    restoreVerb: "Opened"
+                )
             )
         } catch {
             statusMessage = localization.text("Could not prepare selected-tab restore file.")
@@ -598,9 +545,6 @@ final class AppViewModel: ObservableObject {
                         } else {
                             statusMessage = successMessage
                         }
-                    case .preview(let title, let successMessage):
-                        statusMessage = successMessage
-                        outputSheet = AppOutputSheet(title: title, text: fullOutput)
                     }
                     if refreshAfterSuccess {
                         refreshSessions()
@@ -641,19 +585,6 @@ final class AppViewModel: ObservableObject {
             }
 
             isRunning = false
-        }
-    }
-
-    private func localizedWindowPlacement(
-        _ placement: RestoreCommandArguments.WindowPlacement
-    ) -> String {
-        switch placement {
-        case .currentScreen:
-            localization.text("Current screen")
-        case .savedBounds:
-            localization.text("Saved window positions")
-        case .mainDisplay:
-            localization.text("Main display")
         }
     }
 
@@ -701,5 +632,4 @@ private enum SettingsKey {
     static let defaultRestoreDelaySeconds = "defaultRestoreDelaySeconds"
     static let defaultIgnoreBounds = "defaultIgnoreBounds"
     static let defaultWindowPlacement = "defaultWindowPlacement"
-    static let defaultActiveOnlyFullRestore = "defaultActiveOnlyFullRestore"
 }

@@ -16,7 +16,6 @@ private extension EnvironmentValues {
 private enum WorkflowMode: String, CaseIterable, Identifiable {
     case saveWindows
     case openSavedTabs
-    case fullRestore
 
     var id: String { rawValue }
 
@@ -26,8 +25,6 @@ private enum WorkflowMode: String, CaseIterable, Identifiable {
             localization.text("Save Windows")
         case .openSavedTabs:
             localization.text("Open Saved Tabs")
-        case .fullRestore:
-            localization.text("Full Restore")
         }
     }
 }
@@ -38,7 +35,10 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HeaderView(selectedWorkflow: $selectedWorkflow)
+            HeaderView(
+                selectedWorkflow: $selectedWorkflow,
+                openSettings: viewModel.presentSettings
+            )
 
             Divider()
 
@@ -54,6 +54,11 @@ struct ContentView: View {
             )
         }
         .frame(minWidth: 1080, minHeight: 740)
+        .sheet(isPresented: $viewModel.isSettingsPresented) {
+            SettingsView(viewModel: viewModel, dismiss: viewModel.dismissSettings)
+                .frame(width: 680, height: 640)
+                .environment(\.appLocalization, viewModel.localization)
+        }
         .sheet(item: $viewModel.outputSheet) { sheet in
             OutputSheetView(sheet: sheet) {
                 viewModel.outputSheet = nil
@@ -70,8 +75,6 @@ struct ContentView: View {
             SaveWindowsWorkflowView(viewModel: viewModel)
         case .openSavedTabs:
             OpenSavedTabsWorkflowView(viewModel: viewModel)
-        case .fullRestore:
-            FullRestoreWorkflowView(viewModel: viewModel)
         }
     }
 }
@@ -79,6 +82,7 @@ struct ContentView: View {
 private struct HeaderView: View {
     @Environment(\.appLocalization) private var localization
     @Binding var selectedWorkflow: WorkflowMode
+    let openSettings: () -> Void
 
     var body: some View {
         HStack(alignment: .center, spacing: 16) {
@@ -97,11 +101,9 @@ private struct HeaderView: View {
             Spacer(minLength: 12)
 
             WorkflowPickerView(selectedWorkflow: $selectedWorkflow)
-                .frame(width: 430)
+                .frame(width: 340)
 
-            SettingsLink {
-                Text(localization.text("Settings"))
-            }
+            Button(localization.text("Settings"), action: openSettings)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -137,9 +139,10 @@ private struct SaveWindowsWorkflowView: View {
                 Button {
                     viewModel.refreshEdgeWindows()
                 } label: {
-                    Label(localization.text("Refresh"), systemImage: "arrow.clockwise")
+                    Image(systemName: "arrow.clockwise")
                 }
                 .help(localization.text("Refresh Edge Windows"))
+                .accessibilityLabel(localization.text("Refresh Edge Windows"))
                 .disabled(viewModel.isRunning)
 
                 Button {
@@ -195,9 +198,19 @@ private struct EdgeWindowsTableView: View {
             Divider()
 
             if viewModel.edgeWindows.isEmpty {
-                Text(localization.text("No Edge windows loaded. Use Refresh."))
+                HStack(spacing: 4) {
+                    Text(localization.text("No Edge windows loaded. Click"))
+                    Image(systemName: "arrow.clockwise")
+                        .imageScale(.small)
+                        .accessibilityHidden(true)
+                    Text(localization.text("to refresh."))
+                }
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(
+                        localization.text("No Edge windows loaded. Click the refresh icon to refresh.")
+                    )
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {
@@ -293,17 +306,29 @@ private struct OpenSavedTabsWorkflowView: View {
         return true
     }
 
+    private var openAllTabsDisabled: Bool {
+        viewModel.selectedSession == nil || viewModel.isRunning
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             SessionPickerSection(viewModel: viewModel) {
-                Button(localization.text("Select All Tabs")) {
+                Button {
                     viewModel.selectAllSavedTabs()
+                } label: {
+                    Image(systemName: "checkmark.square")
                 }
+                .help(localization.text("Select All Tabs"))
+                .accessibilityLabel(localization.text("Select All Tabs"))
                 .disabled(savedTabActionsDisabled)
 
-                Button(localization.text("Select None")) {
+                Button {
                     viewModel.selectNoSavedTabs()
+                } label: {
+                    Image(systemName: "square")
                 }
+                .help(localization.text("Select None"))
+                .accessibilityLabel(localization.text("Select None"))
                 .disabled(viewModel.selectedSavedTabCount == 0 || viewModel.isRunning)
             }
 
@@ -316,15 +341,15 @@ private struct OpenSavedTabsWorkflowView: View {
 
                 Spacer()
 
-                Button(localization.text("Preview Selected Tabs")) {
-                    viewModel.previewSelectedTabs()
-                }
-                .disabled(selectedTabRestoreDisabled)
-
                 Button(localization.text("Open Selected Tabs")) {
                     viewModel.openSelectedTabs()
                 }
                 .disabled(selectedTabRestoreDisabled)
+
+                Button(localization.text("Open All Tabs")) {
+                    viewModel.openAllTabs()
+                }
+                .disabled(openAllTabsDisabled)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -340,16 +365,18 @@ private struct SessionPickerSection<TrailingContent: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 SessionPickerView(viewModel: viewModel)
-                    .frame(minWidth: 340, maxWidth: 560)
+                    .frame(minWidth: 340, maxWidth: .infinity)
 
-                Button(localization.text("Refresh")) {
+                Button {
                     viewModel.refreshSessions()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
                 }
+                .help(localization.text("Refresh Saved Sessions"))
+                .accessibilityLabel(localization.text("Refresh Saved Sessions"))
                 .disabled(viewModel.isRunning)
 
                 DeleteSessionButton(viewModel: viewModel)
-
-                Spacer()
 
                 trailingContent()
             }
@@ -398,22 +425,61 @@ private struct SessionPickerView: View {
     @ObservedObject var viewModel: AppViewModel
 
     var body: some View {
-        Picker(
-            localization.text("Session"),
-            selection: Binding(
-                get: { viewModel.selectedSessionID ?? "" },
-                set: { viewModel.selectSession(id: $0.isEmpty ? nil : $0) }
-            )
-        ) {
-            if viewModel.sessions.isEmpty {
-                Text(localization.text("No saved sessions")).tag("")
-            }
+        HStack(spacing: 8) {
+            Text(localization.text("Session"))
+                .layoutPriority(1)
 
-            ForEach(viewModel.sessions) { session in
-                Text(session.fileName).tag(session.id)
+            Menu {
+                if viewModel.sessions.isEmpty {
+                    Text(localization.text("No saved sessions"))
+                }
+
+                ForEach(viewModel.sessions) { session in
+                    Button {
+                        viewModel.selectSession(id: session.id)
+                    } label: {
+                        if session.id == viewModel.selectedSessionID {
+                            Label(session.fileName, systemImage: "checkmark")
+                        } else {
+                            Text(session.fileName)
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    Text(selectedSessionName)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+
+                    Spacer(minLength: 8)
+
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, 8)
+                .frame(minHeight: 22)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(nsColor: .controlBackgroundColor))
+                .clipShape(RoundedRectangle(cornerRadius: 5))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 5)
+                        .stroke(Color(nsColor: .separatorColor), lineWidth: 1)
+                }
             }
+            .frame(maxWidth: .infinity)
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .disabled(viewModel.sessions.isEmpty)
+            .accessibilityLabel(localization.text("Session"))
         }
-        .pickerStyle(.menu)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var selectedSessionName: String {
+        viewModel.selectedSession?.fileName ?? localization.text("No saved sessions")
     }
 }
 
@@ -423,9 +489,13 @@ private struct DeleteSessionButton: View {
     @State private var sessionPendingDeletion: SessionListItem?
 
     var body: some View {
-        Button(localization.text("Delete Session")) {
+        Button {
             sessionPendingDeletion = viewModel.selectedSession
+        } label: {
+            Image(systemName: "trash")
         }
+        .help(localization.text("Delete Session"))
+        .accessibilityLabel(localization.text("Delete Session"))
         .disabled(viewModel.selectedSession == nil || viewModel.isRunning)
         .alert(
             localization.text("Move this saved session to Trash?"),
@@ -614,36 +684,6 @@ private struct SavedTabTableRow: View {
     }
 }
 
-private struct FullRestoreWorkflowView: View {
-    @Environment(\.appLocalization) private var localization
-    @ObservedObject var viewModel: AppViewModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            SessionPickerSection(viewModel: viewModel) {
-                EmptyView()
-            }
-
-            HStack(spacing: 8) {
-                Button(localization.text("Preview Selected Session")) {
-                    viewModel.previewSelectedSession()
-                }
-                .disabled(viewModel.selectedSession == nil || viewModel.isRunning)
-
-                Button(localization.text("Restore Selected Session")) {
-                    viewModel.restoreSelectedSession()
-                }
-                .disabled(viewModel.selectedSession == nil || viewModel.isRunning)
-
-                Spacer()
-            }
-
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-}
-
 private struct DelayPicker: View {
     @Environment(\.appLocalization) private var localization
     @Binding var selection: Int
@@ -714,19 +754,6 @@ private struct FooterView: View {
     }
 }
 
-struct TabAgainSettingsSceneView: View {
-    @Environment(\.dismiss) private var dismiss
-    @ObservedObject var viewModel: AppViewModel
-
-    var body: some View {
-        SettingsView(viewModel: viewModel) {
-            dismiss()
-        }
-        .frame(width: 680, height: 640)
-        .environment(\.appLocalization, viewModel.localization)
-    }
-}
-
 private struct SettingsView: View {
     @Environment(\.appLocalization) private var localization
     @ObservedObject var viewModel: AppViewModel
@@ -761,7 +788,7 @@ private struct SettingsView: View {
         SettingsSection(title: localization.text("Language")) {
             VStack(alignment: .leading, spacing: 8) {
                 Picker(
-                    localization.text("App Language"),
+                    localization.text("Choose Language"),
                     selection: Binding(
                         get: { viewModel.appLanguage },
                         set: { viewModel.setAppLanguage($0) }
@@ -814,12 +841,6 @@ private struct SettingsView: View {
                         .tag(RestoreCommandArguments.WindowPlacement.mainDisplay)
                 }
                 .pickerStyle(.menu)
-
-                Toggle(localization.text("Restore active tabs only for full restore"), isOn: Binding(
-                    get: { viewModel.activeTabsOnly },
-                    set: { viewModel.setDefaultActiveOnlyFullRestore($0) }
-                ))
-                .toggleStyle(.checkbox)
 
                 Text(
                     localization.text(

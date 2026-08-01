@@ -33,33 +33,28 @@ Save and reopen your Edge reading windows and tabs.
 
 当前版本没有 Apple Developer 签名，主要供个人本地使用。只运行你自己信任的安装包。
 
-### 三个主要功能
+### 两个主要功能
 
 #### 1. Save Windows
 
 保存当前 Edge 中选中的窗口。
 
 1. 输入一个容易记住的名称。
-2. 点击 **Refresh**。
+2. 点击刷新图标。
 3. 勾选想保存的窗口。
 4. 点击 **Save Selected Windows**。
 
 #### 2. Open Saved Tabs
 
-从以前保存的会话中，只打开你现在需要的标签页。
+从以前保存的会话中，打开你现在需要的标签页，或者一次打开全部标签页。
 
 这是最推荐的日常用法，因为不会一次打开几十或上百个网页。
 
 1. 选择一个已保存的会话。
-2. 勾选需要的标签页。
-3. 先点击 **Preview Selected Tabs** 检查。
-4. 再点击 **Open Selected Tabs**。
+2. 如需打开一部分页面，勾选标签页后点击 **Open Selected Tabs**。
+3. 如需恢复整个会话，直接点击 **Open All Tabs**，不需要先勾选。
 
-#### 3. Full Restore
-
-恢复一个会话中的全部窗口和标签页。
-
-大批量恢复可能同时访问很多网站，引发重新登录、出版社验证、图书馆代理检查或限流。标签页很多时，建议先使用 **Open Saved Tabs**。
+一次打开大量标签页可能同时访问很多网站，引发重新登录、出版社验证、图书馆代理检查或限流。标签页很多时，建议只打开当前需要的页面。
 
 ### 界面语言
 
@@ -240,33 +235,28 @@ In simple terms, it remembers which pages were open. It is not a full backup of 
 
 The current build is unsigned and intended mainly for personal local use. Only run packages you trust.
 
-### Three main workflows
+### Two main workflows
 
 #### 1. Save Windows
 
 Save selected windows from the currently running Edge browser.
 
 1. Enter a memorable session name.
-2. Click **Refresh**.
+2. Click the refresh icon.
 3. Select the windows you want.
 4. Click **Save Selected Windows**.
 
 #### 2. Open Saved Tabs
 
-Open only the tabs you need from a saved session.
+Open the tabs you need from a saved session, or open the entire saved session at once.
 
 This is the recommended everyday workflow because it avoids opening dozens or hundreds of pages at once.
 
 1. Choose a saved session.
-2. Select the tabs you need.
-3. Click **Preview Selected Tabs** to check the list.
-4. Click **Open Selected Tabs**.
+2. To open only some pages, select them and click **Open Selected Tabs**.
+3. To reopen the entire session, click **Open All Tabs** without selecting tabs first.
 
-#### 3. Full Restore
-
-Restore every saved window and tab in a session.
-
-A large restore can contact many websites at once and may trigger sign-in prompts, publisher checks, library proxy checks, or rate limits. For large sessions, consider **Open Saved Tabs** first.
+Opening many tabs at once can contact many websites and may trigger sign-in prompts, publisher checks, library proxy checks, or rate limits. For large sessions, open only the pages you currently need.
 
 ### Interface language
 

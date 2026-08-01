@@ -4,12 +4,20 @@ import SwiftUI
 
 private struct TabAgainCommands: Commands {
     @AppStorage("appLanguage") private var appLanguageRawValue = AppLanguage.system.rawValue
+    let viewModel: AppViewModel
 
     private var localization: AppLocalization {
         AppLocalization(language: AppLanguage(rawValue: appLanguageRawValue) ?? .system)
     }
 
     var body: some Commands {
+        CommandGroup(replacing: .appSettings) {
+            Button(localization.text("Settings")) {
+                viewModel.presentSettings()
+            }
+            .keyboardShortcut(",", modifiers: .command)
+        }
+
         CommandGroup(replacing: .help) {
             Button(localization.text("Check for Updates")) {
                 openWebPage("https://github.com/notforofficial/TabAgain/releases/latest")
@@ -38,11 +46,7 @@ struct EdgeReadingSessionApp: App {
         .defaultSize(width: 1220, height: 820)
         .commands {
             CommandGroup(replacing: .newItem) {}
-            TabAgainCommands()
-        }
-
-        Settings {
-            TabAgainSettingsSceneView(viewModel: viewModel)
+            TabAgainCommands(viewModel: viewModel)
         }
     }
 }
