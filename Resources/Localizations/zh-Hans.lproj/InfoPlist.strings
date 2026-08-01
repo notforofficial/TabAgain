@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "TabAgain";
+"CFBundleName" = "TabAgain";
+"NSAppleEventsUsageDescription" = "TabAgain 使用 AppleScript 读取 Microsoft Edge 的窗口和标签页 URL，并重新打开已保存的标签页。";

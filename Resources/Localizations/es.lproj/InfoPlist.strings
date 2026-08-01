@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "TabAgain";
+"CFBundleName" = "TabAgain";
+"NSAppleEventsUsageDescription" = "TabAgain usa AppleScript para leer las URL de las ventanas y pestañas de Microsoft Edge y volver a abrir las pestañas guardadas.";

@@ -1,0 +1,8 @@
+.DS_Store
+**/.DS_Store
+.build/
+DerivedData/
+dist/
+logs/*.log
+sessions/*.json
+!sessions/.gitkeep

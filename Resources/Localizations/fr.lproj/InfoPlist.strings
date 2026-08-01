@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "TabAgain";
+"CFBundleName" = "TabAgain";
+"NSAppleEventsUsageDescription" = "TabAgain utilise AppleScript pour lire les URL des fenêtres et des onglets Microsoft Edge, puis rouvrir les onglets enregistrés.";

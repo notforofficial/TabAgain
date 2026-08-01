@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "TabAgain";
+"CFBundleName" = "TabAgain";
+"NSAppleEventsUsageDescription" = "TabAgain uses AppleScript to read Microsoft Edge window and tab URLs and reopen saved tabs.";
