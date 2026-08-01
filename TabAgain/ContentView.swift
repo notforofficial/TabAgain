@@ -50,7 +50,8 @@ struct ContentView: View {
 
             FooterView(
                 statusMessage: viewModel.statusMessage,
-                isRunning: viewModel.isRunning
+                isRunning: viewModel.isRunning,
+                cancelCurrentOperation: viewModel.cancelCurrentOperation
             )
         }
         .frame(minWidth: 1080, minHeight: 740)
@@ -307,7 +308,11 @@ private struct OpenSavedTabsWorkflowView: View {
     }
 
     private var openAllTabsDisabled: Bool {
-        viewModel.selectedSession == nil || viewModel.isRunning
+        guard viewModel.isRunning == false,
+              case .loaded(let session) = viewModel.selectedSessionDetail else {
+            return true
+        }
+        return session.hasSavedTabs == false
     }
 
     var body: some View {
@@ -560,6 +565,8 @@ private struct SavedTabsTableView: View {
             case .loaded(let session):
                 if session.windows.isEmpty {
                     emptyState(localization.text("This session has no saved windows."))
+                } else if session.hasSavedTabs == false {
+                    emptyState(localization.text("This session has no saved tabs."))
                 } else {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 0) {
@@ -732,6 +739,7 @@ private struct FooterView: View {
     @Environment(\.appLocalization) private var localization
     let statusMessage: String
     let isRunning: Bool
+    let cancelCurrentOperation: () -> Void
 
     var body: some View {
         HStack(spacing: 8) {
@@ -747,6 +755,14 @@ private struct FooterView: View {
                 .truncationMode(.tail)
 
             Spacer()
+
+            if isRunning {
+                Button(action: cancelCurrentOperation) {
+                    Image(systemName: "stop.circle")
+                }
+                .help(localization.text("Cancel"))
+                .accessibilityLabel(localization.text("Cancel"))
+            }
         }
         .font(.callout)
         .padding(.horizontal, 16)
@@ -875,6 +891,7 @@ private struct SettingsView: View {
                 Button(localization.text("Clear Temporary Sessions")) {
                     viewModel.clearTemporarySessions()
                 }
+                .disabled(viewModel.isRunning)
             }
         }
     }

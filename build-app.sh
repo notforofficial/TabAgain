@@ -36,20 +36,16 @@ detect_app_version() {
     return 0
   fi
 
-  if command -v git >/dev/null 2>&1; then
-    version_tag="$(git -C "$ROOT_DIR" describe --tags --exact-match --match 'v[0-9]*' HEAD 2>/dev/null || true)"
-    if [[ -z "$version_tag" ]]; then
-      version_tag="$(git -C "$ROOT_DIR" describe --tags --abbrev=0 --match 'v[0-9]*' HEAD 2>/dev/null || true)"
-      if [[ -n "$version_tag" ]]; then
-        echo "Warning: HEAD is not version-tagged; using nearest tag $version_tag for the app version." >&2
-      fi
-    fi
+  command -v git >/dev/null 2>&1 || fail "Git is required to determine the app version. Set APP_VERSION for a local development build."
+  git -C "$ROOT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "The repository is not available. Set APP_VERSION for a local development build."
+
+  if [[ -n "$(git -C "$ROOT_DIR" status --porcelain 2>/dev/null)" ]]; then
+    fail "The working tree has uncommitted changes. Commit and tag the release, or set APP_VERSION for a local development build."
   fi
 
+  version_tag="$(git -C "$ROOT_DIR" describe --tags --exact-match --match 'v[0-9]*' HEAD 2>/dev/null || true)"
   if [[ -z "$version_tag" ]]; then
-    echo "Warning: no app version tag found; using 1.0.0. Set APP_VERSION to override." >&2
-    printf "1.0.0"
-    return 0
+    fail "HEAD does not have an exact version tag. Create a release tag, or set APP_VERSION for a local development build."
   fi
 
   printf "%s" "${version_tag#v}"

@@ -20,10 +20,10 @@ From the repository root:
 ./build-app.sh
 ```
 
-The app version defaults to an exact Git version tag such as `v1.0.0`. On an
-untagged commit, the nearest version tag is used with a warning. Builds from a
-working tree with uncommitted changes also print a warning. To set the version
-explicitly for a local build:
+By default, packaging requires a clean working tree and an exact Git version
+tag on `HEAD`, such as `v1.1.0`. This prevents newer source code from being
+packaged with an older release version. To build uncommitted or untagged code
+for local development, set the version explicitly:
 
 ```zsh
 APP_VERSION=1.0.1 ./build-app.sh
@@ -82,6 +82,13 @@ From the repository root:
 
 ```zsh
 ./build-dmg.sh
+```
+
+For an uncommitted or untagged local development build, pass the same explicit
+version override used by `build-app.sh`:
+
+```zsh
+APP_VERSION=1.0.1 ./build-dmg.sh
 ```
 
 This script calls `./build-app.sh`, removes any previous DMG, and creates:

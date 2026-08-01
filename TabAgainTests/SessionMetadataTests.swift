@@ -294,6 +294,16 @@ import Testing
     #expect(session.windows[0].tabs[1].title == "Paper")
     #expect(session.windows[0].tabs[1].url == "https://example.com/paper")
     #expect(session.windows[1].tabs[0].active == true)
+    #expect(session.hasSavedTabs)
+}
+
+@Test func emptySavedSessionReportsNoSavedTabs() {
+    let session = SavedSession(
+        windows: [SavedSessionWindow(index: 1, activeTabIndex: 1, tabs: [])]
+    )
+
+    #expect(session.hasSavedTabs == false)
+    #expect(session.allTabIDs.isEmpty)
 }
 
 @Test func decodesMultiWindowSessionAndPreservesWindowDisplaySections() throws {
@@ -571,6 +581,39 @@ import Testing
     #expect(result.succeeded)
     #expect(result.stdout.utf8.count == 1_048_576)
     #expect(result.stderr.utf8.count == 1_048_576)
+}
+
+@Test func scriptRunnerTerminatesCancelledProcess() async throws {
+    let start = Date()
+    let markerURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("tabagain-cancelled-child-\(UUID().uuidString)")
+    let task = Task {
+        try await ScriptRunner().run(
+            executableURL: URL(fileURLWithPath: "/bin/zsh"),
+            arguments: [
+                "-c",
+                "output=\"$(sleep 1; touch \"$1\")\"",
+                "tabagain-cancellation-test",
+                markerURL.path
+            ]
+        )
+    }
+
+    try await Task.sleep(for: .milliseconds(100))
+    task.cancel()
+
+    do {
+        _ = try await task.value
+        Issue.record("A cancelled script process should throw CancellationError.")
+    } catch is CancellationError {
+    } catch {
+        Issue.record("Expected CancellationError, received: \(error)")
+    }
+
+    #expect(Date().timeIntervalSince(start) < 5)
+    try await Task.sleep(for: .milliseconds(1_200))
+    #expect(FileManager.default.fileExists(atPath: markerURL.path) == false)
+    try? FileManager.default.removeItem(at: markerURL)
 }
 
 @Test func parsesValidWindowPlacementValues() {

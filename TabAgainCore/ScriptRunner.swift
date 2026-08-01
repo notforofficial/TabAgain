@@ -1,4 +1,5 @@
 import Foundation
+import Darwin
 
 public struct ScriptResult: Equatable, Sendable {
     public let exitCode: Int32
@@ -38,22 +39,102 @@ public final class ScriptRunner: Sendable {
         process.standardOutput = stdoutPipe
         process.standardError = stderrPipe
 
+        try Task.checkCancellation()
         try process.run()
+
+        let cancellationContext = ProcessCancellationContext(
+            process: process,
+            outputHandles: [
+                stdoutPipe.fileHandleForReading,
+                stderrPipe.fileHandleForReading
+            ]
+        )
         let stdoutTask = Task.detached {
             stdoutPipe.fileHandleForReading.readDataToEndOfFile()
         }
         let stderrTask = Task.detached {
             stderrPipe.fileHandleForReading.readDataToEndOfFile()
         }
-        process.waitUntilExit()
+        let waitTask = Task.detached {
+            process.waitUntilExit()
+            return process.terminationStatus
+        }
 
-        let stdoutData = await stdoutTask.value
-        let stderrData = await stderrTask.value
+        return try await withTaskCancellationHandler {
+            let exitCode = await waitTask.value
+            try Task.checkCancellation()
 
-        return ScriptResult(
-            exitCode: process.terminationStatus,
-            stdout: String(data: stdoutData, encoding: .utf8) ?? "",
-            stderr: String(data: stderrData, encoding: .utf8) ?? ""
-        )
+            let stdoutData = await stdoutTask.value
+            let stderrData = await stderrTask.value
+
+            return ScriptResult(
+                exitCode: exitCode,
+                stdout: String(data: stdoutData, encoding: .utf8) ?? "",
+                stderr: String(data: stderrData, encoding: .utf8) ?? ""
+            )
+        } onCancel: {
+            cancellationContext.cancel()
+        }
+    }
+}
+
+private final class ProcessCancellationContext: @unchecked Sendable {
+    private let lock = NSLock()
+    private let process: Process
+    private let outputHandles: [FileHandle]
+    private var cancellationRequested = false
+
+    init(process: Process, outputHandles: [FileHandle]) {
+        self.process = process
+        self.outputHandles = outputHandles
+    }
+
+    func cancel() {
+        lock.lock()
+        guard cancellationRequested == false else {
+            lock.unlock()
+            return
+        }
+        cancellationRequested = true
+        lock.unlock()
+
+        if process.isRunning {
+            let processIdentifier = process.processIdentifier
+            let descendants = descendantProcessIdentifiers(of: processIdentifier)
+            for descendant in descendants.reversed() {
+                _ = Darwin.kill(descendant, SIGTERM)
+            }
+            _ = Darwin.kill(processIdentifier, SIGTERM)
+        }
+
+        for handle in outputHandles {
+            try? handle.close()
+        }
+    }
+
+    private func descendantProcessIdentifiers(of root: pid_t) -> [pid_t] {
+        var descendants: [pid_t] = []
+        var pending = [root]
+
+        while let parent = pending.popLast() {
+            let requiredCount = proc_listchildpids(parent, nil, 0)
+            guard requiredCount > 0 else { continue }
+
+            var children = [pid_t](repeating: 0, count: Int(requiredCount))
+            let returnedCount = proc_listchildpids(
+                parent,
+                &children,
+                Int32(children.count * MemoryLayout<pid_t>.stride)
+            )
+            guard returnedCount > 0 else { continue }
+
+            let validChildren = children
+                .prefix(min(children.count, Int(returnedCount)))
+                .filter { $0 > 0 }
+            descendants.append(contentsOf: validChildren)
+            pending.append(contentsOf: validChildren)
+        }
+
+        return descendants
     }
 }

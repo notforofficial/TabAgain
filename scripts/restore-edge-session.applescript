@@ -156,9 +156,18 @@ on boundsAreVisible(savedBounds)
 end boundsAreVisible
 
 on clampedBounds(savedBounds)
-	if savedBounds is missing value then return missing value
-	
 	set {screenLeft, screenTop, screenRight, screenBottom} to my mainScreenBounds()
+	if savedBounds is missing value then
+		set margin to 40
+		set availableWidth to screenRight - screenLeft - (margin * 2)
+		set availableHeight to screenBottom - screenTop - (margin * 2)
+		set defaultWidth to my minInteger(900, availableWidth)
+		set defaultHeight to my minInteger(700, availableHeight)
+		set defaultWidth to my maxInteger(320, defaultWidth)
+		set defaultHeight to my maxInteger(240, defaultHeight)
+		return {screenLeft + margin, screenTop + margin, screenLeft + margin + defaultWidth, screenTop + margin + defaultHeight}
+	end if
+
 	set {savedLeft, savedTop, savedRight, savedBottom} to savedBounds
 	
 	set savedWidth to savedRight - savedLeft
@@ -367,6 +376,7 @@ on restoreSession(inputPath, rootDict, windowPlacement, dedupeURLs, activeOnly, 
 			set savedBounds to my boundsListFromJSONArray(windowDict's objectForKey:"bounds")
 			set safeBounds to missing value
 			if windowPlacement is "main-display" then
+				if savedBounds is missing value then set end of placementNotes to "Window " & (zeroWindowIndex + 1) & ": no saved bounds; using default bounds on the main display."
 				set safeBounds to my clampedBounds(savedBounds)
 			else if windowPlacement is "saved-bounds" then
 				if savedBounds is missing value then
@@ -379,17 +389,20 @@ on restoreSession(inputPath, rootDict, windowPlacement, dedupeURLs, activeOnly, 
 					set end of placementNotes to "Window " & (zeroWindowIndex + 1) & ": saved bounds are not visible on the current display arrangement; using current screen."
 				end if
 			end if
+
 			set restoredWindow to missing value
 			set createdWindow to false
 			set restoredTabIndex to 0
 			set activeRestoredIndex to 1
-			
+
 			repeat with zeroTabIndex from 0 to (tabTotal - 1)
 				set tabDict to tabsArray's objectAtIndex:zeroTabIndex
 				set rawURL to my valueAsText((tabDict's objectForKey:"url"), "")
 				set normalizedURL to my normalizeURL(rawURL)
 				set savedTabIndex to zeroTabIndex + 1
-				
+				set attemptedNewWindow to false
+				set attemptedTab to missing value
+
 				if activeOnly and savedTabIndex is not activeIndex then
 					set skippedBackground to skippedBackground + 1
 					set end of skippedBackgroundLines to "Window " & (zeroWindowIndex + 1) & " Tab " & savedTabIndex & ": " & normalizedURL
@@ -401,13 +414,15 @@ on restoreSession(inputPath, rootDict, windowPlacement, dedupeURLs, activeOnly, 
 						tell application "/Applications/Microsoft Edge.app"
 							if createdWindow is false then
 								set restoredWindow to make new window
-								set createdWindow to true
-								set restoredWindows to restoredWindows + 1
+								set attemptedNewWindow to true
 								delay 0.15
 								set URL of active tab of restoredWindow to normalizedURL
+								set createdWindow to true
+								set restoredWindows to restoredWindows + 1
 							else
 								tell restoredWindow
 									set restoredTab to make new tab at end of tabs
+									set attemptedTab to restoredTab
 									set URL of restoredTab to normalizedURL
 								end tell
 							end if
@@ -417,7 +432,21 @@ on restoreSession(inputPath, rootDict, windowPlacement, dedupeURLs, activeOnly, 
 						if savedTabIndex is activeIndex then set activeRestoredIndex to restoredTabIndex
 						if dedupeURLs then (existingURLs's addObject:normalizedURL)
 					on error errorMessage number errorNumber
-						set failures to my addFailure(failures, zeroWindowIndex + 1, savedTabIndex, normalizedURL, errorMessage)
+						set cleanupMessage to ""
+						try
+							tell application "/Applications/Microsoft Edge.app"
+								if attemptedNewWindow and restoredWindow is not missing value then
+									close restoredWindow
+									set restoredWindow to missing value
+									set createdWindow to false
+								else if attemptedTab is not missing value then
+									delete attemptedTab
+								end if
+							end tell
+						on error cleanupError
+							set cleanupMessage to " Could not remove the blank restore target: " & cleanupError
+						end try
+						set failures to my addFailure(failures, zeroWindowIndex + 1, savedTabIndex, normalizedURL, errorMessage & cleanupMessage)
 					end try
 				end if
 			end repeat

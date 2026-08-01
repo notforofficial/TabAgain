@@ -61,6 +61,10 @@ public struct SavedSession: Codable, Equatable, Sendable {
         }
     }
 
+    public var hasSavedTabs: Bool {
+        windows.contains { $0.tabs.isEmpty == false }
+    }
+
     public var windowDisplaySections: [SavedWindowDisplaySection] {
         return windows.enumerated().map { windowPosition, window in
             return SavedWindowDisplaySection(

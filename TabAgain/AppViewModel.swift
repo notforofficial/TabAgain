@@ -42,6 +42,7 @@ final class AppViewModel: ObservableObject {
     private let scriptRunner = ScriptRunner()
     private let scripts: ScriptLocations?
     private let userDefaults: UserDefaults
+    private var runningTask: Task<Void, Never>?
 
     var selectedSession: SessionListItem? {
         sessions.first { $0.id == selectedSessionID }
@@ -131,6 +132,8 @@ final class AppViewModel: ObservableObject {
     }
 
     func clearTemporarySessions() {
+        guard isRunning == false else { return }
+
         do {
             let fileManager = FileManager.default
             let items = try fileManager.contentsOfDirectory(
@@ -211,6 +214,12 @@ final class AppViewModel: ObservableObject {
         userDefaults.set(sanitizedValue, forKey: SettingsKey.defaultRestoreDelaySeconds)
     }
 
+    func cancelCurrentOperation() {
+        guard isRunning, let runningTask else { return }
+        statusMessage = localization.text("Cancelling...")
+        runningTask.cancel()
+    }
+
     func saveCurrentSession() {
         guard let scripts else {
             statusMessage = localization.text("Scripts are not available.")
@@ -238,6 +247,7 @@ final class AppViewModel: ObservableObject {
     }
 
     func refreshEdgeWindows() {
+        guard isRunning == false else { return }
         guard let scripts else {
             statusMessage = localization.text("Scripts are not available.")
             return
@@ -251,22 +261,21 @@ final class AppViewModel: ObservableObject {
         let runner = scriptRunner
         let script = scripts.saveScript
 
-        Task {
-            let result: Result<ScriptResult, Error> = await Task.detached {
-                do {
-                    let output = try await runner.run(
-                        executableURL: script,
-                        arguments: ["--list-windows"],
-                        environment: [
-                            "EDGE_READING_SESSION_SESSIONS_DIR": sessionsPath,
-                            "EDGE_READING_SESSION_LOGS_DIR": logsPath
-                        ]
-                    )
-                    return .success(output)
-                } catch {
-                    return .failure(error)
-                }
-            }.value
+        runningTask = Task {
+            let result: Result<ScriptResult, Error>
+            do {
+                let output = try await runner.run(
+                    executableURL: script,
+                    arguments: ["--list-windows"],
+                    environment: [
+                        "EDGE_READING_SESSION_SESSIONS_DIR": sessionsPath,
+                        "EDGE_READING_SESSION_LOGS_DIR": logsPath
+                    ]
+                )
+                result = .success(output)
+            } catch {
+                result = .failure(error)
+            }
 
             switch result {
             case .success(let scriptResult):
@@ -305,15 +314,20 @@ final class AppViewModel: ObservableObject {
                     )
                 }
             case .failure(let error):
-                edgeWindows = []
-                selectedEdgeWindowIndices = []
-                statusMessage = compactStatus(
-                    localization.text("Could not run script: %@", error.localizedDescription),
-                    fallback: localization.text("Could not run script.")
-                )
+                if error is CancellationError {
+                    statusMessage = localization.text("Operation cancelled.")
+                } else {
+                    edgeWindows = []
+                    selectedEdgeWindowIndices = []
+                    statusMessage = compactStatus(
+                        localization.text("Could not run script: %@", error.localizedDescription),
+                        fallback: localization.text("Could not run script.")
+                    )
+                }
             }
 
             isRunning = false
+            runningTask = nil
         }
     }
 
@@ -361,6 +375,14 @@ final class AppViewModel: ObservableObject {
     func openAllTabs() {
         guard let selectedSession else {
             statusMessage = localization.text("Select a session to open.")
+            return
+        }
+        guard case .loaded(let session) = selectedSessionDetail else {
+            statusMessage = localization.text("Select a readable saved session first.")
+            return
+        }
+        guard session.hasSavedTabs else {
+            statusMessage = localization.text("This session has no saved tabs.")
             return
         }
         guard let scripts else {
@@ -485,6 +507,7 @@ final class AppViewModel: ObservableObject {
         cleanupURLs: [URL] = [],
         presentation: ScriptOutputPresentation
     ) {
+        guard isRunning == false else { return }
         isRunning = true
         statusMessage = localization.text("Running %@...", script.lastPathComponent)
 
@@ -492,22 +515,21 @@ final class AppViewModel: ObservableObject {
         let logsPath = storagePaths.logsDirectory.path
         let runner = scriptRunner
 
-        Task {
-            let result: Result<ScriptResult, Error> = await Task.detached {
-                do {
-                    let output = try await runner.run(
-                        executableURL: script,
-                        arguments: arguments,
-                        environment: [
-                            "EDGE_READING_SESSION_SESSIONS_DIR": sessionsPath,
-                            "EDGE_READING_SESSION_LOGS_DIR": logsPath
-                        ]
-                    )
-                    return .success(output)
-                } catch {
-                    return .failure(error)
-                }
-            }.value
+        runningTask = Task {
+            let result: Result<ScriptResult, Error>
+            do {
+                let output = try await runner.run(
+                    executableURL: script,
+                    arguments: arguments,
+                    environment: [
+                        "EDGE_READING_SESSION_SESSIONS_DIR": sessionsPath,
+                        "EDGE_READING_SESSION_LOGS_DIR": logsPath
+                    ]
+                )
+                result = .success(output)
+            } catch {
+                result = .failure(error)
+            }
 
             switch result {
             case .success(let scriptResult):
@@ -551,10 +573,14 @@ final class AppViewModel: ObservableObject {
                     }
                 }
             case .failure(let error):
-                statusMessage = compactStatus(
-                    localization.text("Could not run script: %@", error.localizedDescription),
-                    fallback: localization.text("Could not run script.")
-                )
+                if error is CancellationError {
+                    statusMessage = localization.text("Operation cancelled.")
+                } else {
+                    statusMessage = compactStatus(
+                        localization.text("Could not run script: %@", error.localizedDescription),
+                        fallback: localization.text("Could not run script.")
+                    )
+                }
             }
 
             let cleanupErrors = cleanupURLs.compactMap { url -> String? in
@@ -585,6 +611,7 @@ final class AppViewModel: ObservableObject {
             }
 
             isRunning = false
+            runningTask = nil
         }
     }
 
