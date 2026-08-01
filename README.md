@@ -40,7 +40,7 @@ Save and reopen your Edge reading windows and tabs.
 保存当前 Edge 中选中的窗口。
 
 1. 输入一个容易记住的名称。
-2. 点击 **Refresh Edge Windows**。
+2. 点击 **Refresh**。
 3. 勾选想保存的窗口。
 4. 点击 **Save Selected Windows**。
 
@@ -247,7 +247,7 @@ The current build is unsigned and intended mainly for personal local use. Only r
 Save selected windows from the currently running Edge browser.
 
 1. Enter a memorable session name.
-2. Click **Refresh Edge Windows**.
+2. Click **Refresh**.
 3. Select the windows you want.
 4. Click **Save Selected Windows**.
 

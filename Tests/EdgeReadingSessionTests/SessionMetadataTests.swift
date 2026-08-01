@@ -113,11 +113,14 @@ import Testing
         preferredLanguages: ["zh-Hans-CN"]
     )
     let french = AppLocalization(language: .french)
+    let spanish = AppLocalization(language: .spanish)
 
     #expect(systemChinese.resolvedLanguage == .simplifiedChinese)
     #expect(systemChinese.text("Settings") == "设置")
     #expect(systemChinese.text("%d selected", 3) == "已选择 3 项")
     #expect(french.text("Settings") == "Réglages")
+    #expect(french.text("Refresh") == "Actualiser")
+    #expect(spanish.text("Refresh") == "Actualizar")
     #expect(french.languageName(.traditionalChinese) == "繁體中文")
     #expect(french.text("Untranslated diagnostic") == "Untranslated diagnostic")
 }

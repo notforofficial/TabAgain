@@ -134,19 +134,30 @@ private struct SaveWindowsWorkflowView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(minWidth: 260, maxWidth: 420)
 
-                Button(localization.text("Refresh Edge Windows")) {
+                Button {
                     viewModel.refreshEdgeWindows()
+                } label: {
+                    Label(localization.text("Refresh"), systemImage: "arrow.clockwise")
                 }
+                .help(localization.text("Refresh Edge Windows"))
                 .disabled(viewModel.isRunning)
 
-                Button(localization.text("Select All")) {
+                Button {
                     viewModel.selectAllEdgeWindows()
+                } label: {
+                    Image(systemName: "checkmark.square")
                 }
+                .help(localization.text("Select All"))
+                .accessibilityLabel(localization.text("Select All"))
                 .disabled(viewModel.edgeWindows.isEmpty || viewModel.isRunning)
 
-                Button(localization.text("Select None")) {
+                Button {
                     viewModel.selectNoEdgeWindows()
+                } label: {
+                    Image(systemName: "square")
                 }
+                .help(localization.text("Select None"))
+                .accessibilityLabel(localization.text("Select None"))
                 .disabled(viewModel.edgeWindows.isEmpty || viewModel.isRunning)
 
                 Spacer()
@@ -184,7 +195,7 @@ private struct EdgeWindowsTableView: View {
             Divider()
 
             if viewModel.edgeWindows.isEmpty {
-                Text(localization.text("No Edge windows loaded. Use Refresh Edge Windows."))
+                Text(localization.text("No Edge windows loaded. Use Refresh."))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             } else {
