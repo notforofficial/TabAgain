@@ -1,13 +1,13 @@
 # TabAgain
 
-**English:** The TabAgain interface is available in English, Simplified Chinese, Traditional Chinese, Japanese, Korean, French, Spanish, and Italian.<br>
-**简体中文：**TabAgain 的界面支持英语、简体中文、繁体中文、日语、韩语、法语、西班牙语和意大利语。<br>
-**繁體中文：**TabAgain 的介面支援英文、簡體中文、繁體中文、日文、韓文、法文、西班牙文和義大利文。<br>
-**日本語：**TabAgain のインターフェースは、英語、簡体字中国語、繁体字中国語、日本語、韓国語、フランス語、スペイン語、イタリア語に対応しています。<br>
-**한국어:** TabAgain 인터페이스는 영어, 중국어 간체, 중국어 번체, 일본어, 한국어, 프랑스어, 스페인어, 이탈리아어를 지원합니다.<br>
-**Français :** L’interface de TabAgain est disponible en anglais, chinois simplifié, chinois traditionnel, japonais, coréen, français, espagnol et italien.<br>
-**Español:** La interfaz de TabAgain está disponible en inglés, chino simplificado, chino tradicional, japonés, coreano, francés, español e italiano.<br>
-**Italiano:** L’interfaccia di TabAgain è disponibile in inglese, cinese semplificato, cinese tradizionale, giapponese, coreano, francese, spagnolo e italiano.
+- **English:** The TabAgain interface is available in English, Simplified Chinese, Traditional Chinese, Japanese, Korean, French, Spanish, and Italian.
+- **简体中文：**TabAgain 的界面支持英语、简体中文、繁体中文、日语、韩语、法语、西班牙语和意大利语。
+- **繁體中文：**TabAgain 的介面支援英文、簡體中文、繁體中文、日文、韓文、法文、西班牙文和義大利文。
+- **日本語：**TabAgain のインターフェースは、英語、簡体字中国語、繁体字中国語、日本語、韓国語、フランス語、スペイン語、イタリア語に対応しています。
+- **한국어:** TabAgain 인터페이스는 영어, 중국어 간체, 중국어 번체, 일본어, 한국어, 프랑스어, 스페인어, 이탈리아어를 지원합니다.
+- **Français :** L’interface de TabAgain est disponible en anglais, chinois simplifié, chinois traditionnel, japonais, coréen, français, espagnol et italien.
+- **Español:** La interfaz de TabAgain está disponible en inglés, chino simplificado, chino tradicional, japonés, coreano, francés, español e italiano.
+- **Italiano:** L’interfaccia di TabAgain è disponibile in inglese, cinese semplificato, cinese tradizionale, giapponese, coreano, francese, spagnolo e italiano.
 
 保存并重新打开你的 Edge 阅读窗口和标签页。
 
