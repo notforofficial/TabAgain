@@ -1,5 +1,5 @@
 import AppKit
-import EdgeReadingSessionCore
+import TabAgainCore
 import SwiftUI
 
 private struct TabAgainCommands: Commands {
@@ -36,7 +36,7 @@ private struct TabAgainCommands: Commands {
 }
 
 @main
-struct EdgeReadingSessionApp: App {
+struct TabAgainApp: App {
     @StateObject private var viewModel = AppViewModel()
 
     var body: some Scene {

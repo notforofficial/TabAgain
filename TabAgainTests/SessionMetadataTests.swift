@@ -1,4 +1,4 @@
-import EdgeReadingSessionCore
+import TabAgainCore
 import Foundation
 import Testing
 
@@ -661,8 +661,7 @@ import Testing
 }
 
 @Test func readmeExamplesRemainAccurate() throws {
-    let readmeURL = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        .appendingPathComponent("README.md")
+    let readmeURL = repositoryRoot.appendingPathComponent("README.md")
     let readme = try String(contentsOf: readmeURL, encoding: .utf8)
 
     #expect(readme.contains(#"./save-edge-session.sh "literature review""#))
@@ -670,7 +669,7 @@ import Testing
     #expect(readme.contains("./save-edge-session.sh --windows 1,3"))
     #expect(readme.contains("./restore-edge-session.sh --dry-run"))
     #expect(readme.contains("./restore-edge-session.sh --dedupe"))
-    #expect(readme.contains("./test.sh"))
+    #expect(readme.contains("open TabAgain.xcodeproj"))
     #expect(readme.contains("Allow your terminal app, or the packaged app if using the GUI version, to control Microsoft Edge."))
 }
 
@@ -777,7 +776,7 @@ private func runRestoreScriptForValidation(_ arguments: [String]) throws -> (sta
     let pipe = Pipe()
     process.executableURL = URL(fileURLWithPath: "/bin/zsh")
     process.arguments = ["restore-edge-session.sh"] + arguments
-    process.currentDirectoryURL = URL(fileURLWithPath: FileManager.default.currentDirectoryPath, isDirectory: true)
+    process.currentDirectoryURL = repositoryRoot
     process.standardOutput = pipe
     process.standardError = pipe
 
@@ -787,3 +786,11 @@ private func runRestoreScriptForValidation(_ arguments: [String]) throws -> (sta
     let data = pipe.fileHandleForReading.readDataToEndOfFile()
     return (process.terminationStatus, String(data: data, encoding: .utf8) ?? "")
 }
+
+private let repositoryRoot: URL = {
+    var url = URL(fileURLWithPath: #filePath, isDirectory: false)
+    for _ in 0..<2 {
+        url.deleteLastPathComponent()
+    }
+    return url
+}()

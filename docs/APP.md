@@ -43,15 +43,19 @@ control remains available for leftovers from interrupted or older runs.
 
 ## SwiftUI Implementation Approach
 
-The first app skeleton is a Swift Package with:
+The primary development project is `TabAgain.xcodeproj`, with:
 
-- `EdgeReadingSessionCore`: session metadata decoding, session listing, script location, and script execution helpers.
-- `EdgeReadingSession`: a SwiftUI macOS executable target.
-- `EdgeReadingSessionTests`: lightweight validation for metadata decoding, command construction, process output, and README examples. Run it through `./test.sh` on Command Line Tools-only installations.
+- `TabAgain`: the native SwiftUI macOS application target.
+- `TabAgainCore`: a native Xcode static library for session metadata, session listing, script location, and script execution helpers.
+- `TabAgainTests`: the native Xcode test target for metadata decoding, command construction, process output, and README examples.
+
+The app uses one build system only: the native Xcode project. Application,
+core, and test sources live in `TabAgain/`, `TabAgainCore/`, and
+`TabAgainTests/`. There is no Swift Package manifest or parallel SwiftPM build.
 
 Script execution uses `Process` with an executable URL and argument array. User input is passed as an argument, not interpolated into a shell command.
 
-During development, the app locates scripts in the repository root. When packaged, scripts should be copied into:
+During development, the app locates scripts in the repository root. The Xcode resource build phase copies packaged scripts into:
 
 ```text
 TabAgain.app/Contents/Resources/Scripts/
@@ -73,12 +77,11 @@ System Settings -> Privacy & Security -> Automation
 
 ## Packaging Plan
 
-1. Build the Swift executable locally.
-2. Create an `.app` bundle.
-3. Copy the executable into `Contents/MacOS/`.
-4. Copy the existing shell and AppleScript files into `Contents/Resources/Scripts/`.
-5. Create a `.dmg` for personal distribution.
-6. Add Developer ID signing and notarization later if needed.
+1. Build the shared `TabAgain` Xcode scheme in Release configuration.
+2. Let Xcode create the `.app` bundle, executable, Info.plist, and localized resources.
+3. Copy the existing shell and AppleScript files into `Contents/Resources/Scripts/` during the Xcode build.
+4. Copy the finished app into `dist/` and create a `.dmg` for personal distribution.
+5. Add Developer ID signing and notarization later if needed.
 
 See `docs/PACKAGING.md` for command examples.
 

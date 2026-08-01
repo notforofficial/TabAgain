@@ -1,6 +1,16 @@
 # Packaging Notes
 
-These notes describe local packaging for the SwiftUI GUI using only Command Line Tools. Full Xcode and opening Xcode are not required.
+TabAgain now has a native Xcode project. Local app and DMG builds require a compatible full Xcode installation selected by `xcode-select`.
+
+## Open In Xcode
+
+From the repository root:
+
+```zsh
+open TabAgain.xcodeproj
+```
+
+Choose the shared `TabAgain` scheme. Use Run to launch the app or Product -> Test to run the test target. Archive is available later when distribution signing is configured. The native Xcode project is the only app build system and owns the application, core-library, and test targets directly.
 
 ## Build The .app
 
@@ -10,25 +20,24 @@ From the repository root:
 ./build-app.sh
 ```
 
-The app version defaults to an exact Git version tag such as `v0.1.3`. On an
+The app version defaults to an exact Git version tag such as `v1.0.0`. On an
 untagged commit, the nearest version tag is used with a warning. Builds from a
 working tree with uncommitted changes also print a warning. To set the version
 explicitly for a local build:
 
 ```zsh
-APP_VERSION=0.1.4 ./build-app.sh
+APP_VERSION=1.0.1 ./build-app.sh
 ```
 
 This script:
 
-- runs `swift build -c release`
-- removes any previous `dist/TabAgain.app`
-- creates a standard macOS app bundle
-- copies the release executable into `Contents/MacOS/`
+- builds the shared `TabAgain` scheme in Xcode's Release configuration
+- passes the Git-derived version into the Xcode build
+- keeps DerivedData under `DerivedData/TabAgain/`
+- lets Xcode create the standard macOS app bundle and localized resources
 - copies the existing shell and AppleScript resources into `Contents/Resources/Scripts/`
-- copies localized `InfoPlist.strings` files into the corresponding `.lproj` resource directories
 - copies `assets/AppIcon.icns` into `Contents/Resources/AppIcon.icns` when it exists
-- generates `Contents/Info.plist`
+- removes the previous `dist/TabAgain.app` and copies the finished Xcode product there
 
 Output:
 
@@ -57,13 +66,13 @@ The project keeps the original 1024 x 1024 artwork at
 These files are for review and future editing; the build uses the prepared
 `.icns` file directly.
 
-If you already have a finished `.icns` icon from a macOS icon tool, use that file directly. `build-app.sh` copies it into the app bundle as:
+If you already have a finished `.icns` icon from a macOS icon tool, use that file directly. The Xcode build phase copies it into the app bundle as:
 
 ```text
 dist/TabAgain.app/Contents/Resources/AppIcon.icns
 ```
 
-If `assets/AppIcon.icns` is missing, the app still builds and prints a warning that it is using no custom icon.
+If `assets/AppIcon.icns` is missing, the app still builds and Xcode prints a warning that it is using no custom icon.
 
 Finder may cache old app icons. If a rebuilt app still appears with an old icon, rename the app bundle, move it to another folder, or relaunch Finder.
 
@@ -110,7 +119,7 @@ dist/TabAgain.app/
           restore-edge-session.applescript
 ```
 
-Shell script executable permissions are preserved by `build-app.sh`.
+Shell script executable permissions are applied by the Xcode resource build phase and verified by `build-app.sh`.
 
 ## Personal Unsigned Usage
 

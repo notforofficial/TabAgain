@@ -1,7 +1,8 @@
 .DS_Store
 **/.DS_Store
-.build/
 DerivedData/
+**/xcuserdata/
+*.xcuserstate
 dist/
 logs/*.log
 sessions/*.json

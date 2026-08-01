@@ -3,16 +3,12 @@ set -euo pipefail
 
 ROOT_DIR="${0:A:h}"
 APP_NAME="TabAgain"
-EXECUTABLE_NAME="EdgeReadingSession"
+PROJECT_PATH="$ROOT_DIR/TabAgain.xcodeproj"
+SCHEME_NAME="TabAgain"
+DERIVED_DATA="$ROOT_DIR/DerivedData/TabAgain"
+MODULE_CACHE_ROOT="$DERIVED_DATA/ModuleCache"
+BUILT_APP="$DERIVED_DATA/Build/Products/Release/$APP_NAME.app"
 APP_DIR="$ROOT_DIR/dist/$APP_NAME.app"
-CONTENTS_DIR="$APP_DIR/Contents"
-MACOS_DIR="$CONTENTS_DIR/MacOS"
-RESOURCES_DIR="$CONTENTS_DIR/Resources"
-SCRIPTS_DIR="$RESOURCES_DIR/Scripts"
-RELEASE_EXECUTABLE="$ROOT_DIR/.build/release/$EXECUTABLE_NAME"
-ICON_SOURCE="$ROOT_DIR/assets/AppIcon.icns"
-ICON_OUTPUT="$RESOURCES_DIR/AppIcon.icns"
-LOCALIZATIONS_SOURCE_DIR="$ROOT_DIR/Resources/Localizations"
 APP_VERSION_OVERRIDE="${APP_VERSION:-}"
 
 fail() {
@@ -24,21 +20,12 @@ require_file() {
   [[ -f "$1" ]] || fail "Required file not found: $1"
 }
 
-require_executable() {
-  command -v "$1" >/dev/null 2>&1 || fail "Required command not found: $1"
+require_directory() {
+  [[ -d "$1" ]] || fail "Required directory not found: $1"
 }
 
-generate_app_icon() {
-  mkdir -p "$ROOT_DIR/assets"
-
-  if [[ ! -e "$ICON_SOURCE" ]]; then
-    echo "Warning: icon source not found: assets/AppIcon.icns; building without a custom icon." >&2
-    return 0
-  fi
-
-  [[ -f "$ICON_SOURCE" ]] || fail "Icon source exists but is not a file: assets/AppIcon.icns"
-  echo "Copying designer-provided assets/AppIcon.icns..."
-  cp "$ICON_SOURCE" "$ICON_OUTPUT"
+require_executable() {
+  command -v "$1" >/dev/null 2>&1 || fail "Required command not found: $1"
 }
 
 detect_app_version() {
@@ -60,8 +47,8 @@ detect_app_version() {
   fi
 
   if [[ -z "$version_tag" ]]; then
-    echo "Warning: no app version tag found; using 0.1.0. Set APP_VERSION to override." >&2
-    printf "0.1.0"
+    echo "Warning: no app version tag found; using 1.0.0. Set APP_VERSION to override." >&2
+    printf "1.0.0"
     return 0
   fi
 
@@ -72,89 +59,53 @@ cd "$ROOT_DIR"
 
 APP_VERSION="$(detect_app_version)"
 if [[ ! "$APP_VERSION" =~ '^[0-9]+(\.[0-9]+){1,2}$' ]]; then
-  fail "App version must contain two or three numeric components, for example 0.1.3: $APP_VERSION"
+  fail "App version must contain two or three numeric components, for example 1.0.0: $APP_VERSION"
 fi
 if [[ -z "$APP_VERSION_OVERRIDE" ]] && command -v git >/dev/null 2>&1 &&
    [[ -n "$(git -C "$ROOT_DIR" status --porcelain 2>/dev/null)" ]]; then
   echo "Warning: building version $APP_VERSION from a working tree with uncommitted changes." >&2
 fi
 
-require_executable swift
+require_executable xcodebuild
+require_executable ditto
+require_directory "$PROJECT_PATH"
+require_file "$ROOT_DIR/Resources/Info.plist"
 require_file "$ROOT_DIR/save-edge-session.sh"
 require_file "$ROOT_DIR/restore-edge-session.sh"
 require_file "$ROOT_DIR/scripts/save-edge-session.applescript"
 require_file "$ROOT_DIR/scripts/restore-edge-session.applescript"
-[[ -d "$LOCALIZATIONS_SOURCE_DIR" ]] || fail "Required localization directory not found: $LOCALIZATIONS_SOURCE_DIR"
+require_directory "$ROOT_DIR/Resources/Localizations"
 
-echo "Building release executable..."
-swift build -c release
+mkdir -p "$DERIVED_DATA"
+mkdir -p "$MODULE_CACHE_ROOT/clang" "$MODULE_CACHE_ROOT/swift"
 
-require_file "$RELEASE_EXECUTABLE"
+echo "Building $APP_NAME $APP_VERSION with Xcode..."
+xcodebuild \
+  -quiet \
+  -project "$PROJECT_PATH" \
+  -scheme "$SCHEME_NAME" \
+  -configuration Release \
+  -destination "platform=macOS,arch=$(uname -m)" \
+  -derivedDataPath "$DERIVED_DATA" \
+  "MARKETING_VERSION=$APP_VERSION" \
+  "CURRENT_PROJECT_VERSION=1" \
+  "CODE_SIGNING_ALLOWED=NO" \
+  "CLANG_MODULE_CACHE_PATH=$MODULE_CACHE_ROOT/clang" \
+  "SWIFT_MODULE_CACHE_PATH=$MODULE_CACHE_ROOT/swift" \
+  "MODULE_CACHE_DIR=$MODULE_CACHE_ROOT/clang" \
+  build
 
-echo "Rebuilding app bundle: $APP_DIR"
+require_directory "$BUILT_APP"
+require_file "$BUILT_APP/Contents/Info.plist"
+
+echo "Copying Xcode product to: $APP_DIR"
 rm -rf "$APP_DIR"
-mkdir -p "$MACOS_DIR"
-mkdir -p "$SCRIPTS_DIR/scripts"
+mkdir -p "$ROOT_DIR/dist"
+/usr/bin/ditto "$BUILT_APP" "$APP_DIR"
 
-cp "$RELEASE_EXECUTABLE" "$MACOS_DIR/$APP_NAME"
-chmod 755 "$MACOS_DIR/$APP_NAME"
-
-cp "$ROOT_DIR/save-edge-session.sh" "$SCRIPTS_DIR/"
-cp "$ROOT_DIR/restore-edge-session.sh" "$SCRIPTS_DIR/"
-chmod 755 "$SCRIPTS_DIR/save-edge-session.sh"
-chmod 755 "$SCRIPTS_DIR/restore-edge-session.sh"
-
-cp "$ROOT_DIR/scripts/save-edge-session.applescript" "$SCRIPTS_DIR/scripts/"
-cp "$ROOT_DIR/scripts/restore-edge-session.applescript" "$SCRIPTS_DIR/scripts/"
-cp -R "$LOCALIZATIONS_SOURCE_DIR"/. "$RESOURCES_DIR/"
-
-generate_app_icon
-
-cat > "$CONTENTS_DIR/Info.plist" <<PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
-  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>CFBundleDevelopmentRegion</key>
-  <string>en</string>
-  <key>CFBundleLocalizations</key>
-  <array>
-    <string>en</string>
-    <string>zh-Hans</string>
-    <string>zh-Hant</string>
-    <string>ja</string>
-    <string>ko</string>
-    <string>fr</string>
-    <string>es</string>
-    <string>it</string>
-  </array>
-  <key>CFBundleExecutable</key>
-  <string>TabAgain</string>
-  <key>CFBundleIdentifier</key>
-  <string>local.edge-reading-session.app</string>
-  <key>CFBundleIconFile</key>
-  <string>AppIcon</string>
-  <key>CFBundleDisplayName</key>
-  <string>TabAgain</string>
-  <key>CFBundleInfoDictionaryVersion</key>
-  <string>6.0</string>
-  <key>CFBundleName</key>
-  <string>TabAgain</string>
-  <key>CFBundlePackageType</key>
-  <string>APPL</string>
-  <key>CFBundleShortVersionString</key>
-  <string>$APP_VERSION</string>
-  <key>CFBundleVersion</key>
-  <string>1</string>
-  <key>LSMinimumSystemVersion</key>
-  <string>14.0</string>
-  <key>NSAppleEventsUsageDescription</key>
-  <string>TabAgain uses AppleScript to read Microsoft Edge window and tab URLs and reopen saved tabs.</string>
-</dict>
-</plist>
-PLIST
-
-/usr/bin/plutil -lint "$CONTENTS_DIR/Info.plist" >/dev/null
+[[ -x "$APP_DIR/Contents/MacOS/$APP_NAME" ]] || fail "App executable is missing or not executable"
+[[ -x "$APP_DIR/Contents/Resources/Scripts/save-edge-session.sh" ]] || fail "Bundled save script is missing or not executable"
+[[ -x "$APP_DIR/Contents/Resources/Scripts/restore-edge-session.sh" ]] || fail "Bundled restore script is missing or not executable"
+/usr/bin/plutil -lint "$APP_DIR/Contents/Info.plist" >/dev/null
 
 echo "Created: $APP_DIR"

@@ -187,10 +187,15 @@ chmod +x save-edge-session.sh restore-edge-session.sh
 ./restore-edge-session.sh --window-placement main-display sessions/literature-review.json
 ```
 
-运行测试和本地打包：
+使用 Xcode 开发和运行测试：
 
 ```zsh
-./test.sh
+open TabAgain.xcodeproj
+```
+
+在 Xcode 中选择 `TabAgain` scheme，然后使用 **Product -> Test**。本地打包：
+
+```zsh
 ./build-app.sh
 ./build-dmg.sh
 ```
@@ -389,10 +394,15 @@ Choose window placement:
 ./restore-edge-session.sh --window-placement main-display sessions/literature-review.json
 ```
 
-Run tests and build local packages:
+Develop and run tests with Xcode:
 
 ```zsh
-./test.sh
+open TabAgain.xcodeproj
+```
+
+Choose the `TabAgain` scheme, then use **Product -> Test**. Build local packages with:
+
+```zsh
 ./build-app.sh
 ./build-dmg.sh
 ```

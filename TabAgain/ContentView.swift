@@ -1,5 +1,5 @@
 import AppKit
-import EdgeReadingSessionCore
+import TabAgainCore
 import SwiftUI
 
 private struct AppLocalizationEnvironmentKey: EnvironmentKey {
