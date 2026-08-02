@@ -71,7 +71,7 @@ final class AppViewModel: ObservableObject {
             sessionStore = SessionStore(sessionsDirectory: paths.sessionsDirectory)
         } catch {
             let fallback = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
-                .appendingPathComponent("Edge Reading Session", isDirectory: true)
+                .appendingPathComponent("TabAgain", isDirectory: true)
             storagePaths = AppStoragePaths(applicationSupportDirectory: fallback)
             try? storagePaths.ensureDirectories()
             sessionStore = SessionStore(sessionsDirectory: storagePaths.sessionsDirectory)

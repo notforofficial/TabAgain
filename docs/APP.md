@@ -23,12 +23,12 @@ Build a local-only macOS GUI for saving and reopening Microsoft Edge reading ses
 The GUI stores app-managed data under:
 
 ```text
-~/Library/Application Support/Edge Reading Session/sessions/
-~/Library/Application Support/Edge Reading Session/logs/
-~/Library/Application Support/Edge Reading Session/temporary-sessions/
+~/Library/Application Support/TabAgain/sessions/
+~/Library/Application Support/TabAgain/logs/
+~/Library/Application Support/TabAgain/temporary-sessions/
 ```
 
-The pre-rename bundle identifier and Application Support directory are intentionally retained so TabAgain can continue using existing restore settings, sessions, and logs. macOS may still ask for Automation permission again if it treats the renamed app bundle as a new copy.
+TabAgain writes new sessions, logs, and temporary restore files directly to this directory. The app does not include legacy-directory migration behavior.
 
 The CLI still defaults to repo-local `sessions/` and `logs/`. The GUI points the same scripts at Application Support using environment variables:
 

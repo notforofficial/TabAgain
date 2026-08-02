@@ -96,12 +96,12 @@ Save and reopen your Edge reading windows and tabs.
 图形界面的数据保存在：
 
 ```text
-~/Library/Application Support/Edge Reading Session/sessions/
-~/Library/Application Support/Edge Reading Session/logs/
-~/Library/Application Support/Edge Reading Session/temporary-sessions/
+~/Library/Application Support/TabAgain/sessions/
+~/Library/Application Support/TabAgain/logs/
+~/Library/Application Support/TabAgain/temporary-sessions/
 ```
 
-`TabAgain` 会继续使用改名前的数据目录和内部应用标识，因此升级后仍能看到以前保存的会话，并保留恢复设置。如果 macOS 把改名后的应用识别为新的副本，仍可能再次询问是否允许它控制 Microsoft Edge。
+新版 `TabAgain` 会直接在这个目录中保存会话、日志和临时文件。
 
 Session 文件可能包含私人 URL、搜索参数、页面标题或本地文件路径，请把它们当作私人文件。
 
@@ -142,7 +142,7 @@ Session 文件可能包含私人 URL、搜索参数、页面标题或本地文�
 如需同时删除所有会话和日志，再删除：
 
 ```text
-~/Library/Application Support/Edge Reading Session/
+~/Library/Application Support/TabAgain/
 ```
 
 <details>
@@ -303,12 +303,12 @@ If a website requires a fresh login, SSO, MFA, CAPTCHA, Cloudflare, VPN, or libr
 The GUI stores its data under:
 
 ```text
-~/Library/Application Support/Edge Reading Session/sessions/
-~/Library/Application Support/Edge Reading Session/logs/
-~/Library/Application Support/Edge Reading Session/temporary-sessions/
+~/Library/Application Support/TabAgain/sessions/
+~/Library/Application Support/TabAgain/logs/
+~/Library/Application Support/TabAgain/temporary-sessions/
 ```
 
-`TabAgain` keeps using the pre-rename data directory and internal app identifier so existing sessions and restore settings remain available after upgrading. macOS may still ask for permission to control Microsoft Edge again if it treats the renamed app as a new copy.
+New TabAgain versions save sessions, logs, and temporary files directly in this directory.
 
 Session files may contain private URLs, query parameters, page titles, or local file paths. Treat them as private files.
 
@@ -349,7 +349,7 @@ Delete the app to uninstall it.
 To remove all saved sessions and logs too, delete:
 
 ```text
-~/Library/Application Support/Edge Reading Session/
+~/Library/Application Support/TabAgain/
 ```
 
 <details>

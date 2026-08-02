@@ -1,6 +1,8 @@
 import Foundation
 
 public struct AppStoragePaths: Equatable, Sendable {
+    public static let storageDirectoryName = "TabAgain"
+
     public let applicationSupportDirectory: URL
     public let sessionsDirectory: URL
     public let logsDirectory: URL
@@ -19,7 +21,7 @@ public struct AppStoragePaths: Equatable, Sendable {
         }
 
         return AppStoragePaths(
-            applicationSupportDirectory: base.appendingPathComponent("Edge Reading Session", isDirectory: true)
+            applicationSupportDirectory: base.appendingPathComponent(storageDirectoryName, isDirectory: true)
         )
     }
 

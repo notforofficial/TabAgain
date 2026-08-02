@@ -161,5 +161,5 @@ Do not store sessions or logs inside the `.app` bundle:
 
 - Apps may be read-only after installation.
 - App updates replace the bundle and can delete bundled data.
-- User data remains under `~/Library/Application Support/Edge Reading Session/` for compatibility with versions released before the TabAgain rename.
+- User data lives under `~/Library/Application Support/TabAgain/`.
 - Keeping user data outside the bundle helps preserve the local-only privacy model and makes backup/removal behavior clearer.

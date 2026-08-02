@@ -703,6 +703,12 @@ import Testing
     }
 }
 
+@Test func defaultApplicationSupportDirectoryUsesTabAgainName() throws {
+    let paths = try AppStoragePaths.defaultPaths()
+
+    #expect(paths.applicationSupportDirectory.lastPathComponent == "TabAgain")
+}
+
 @Test func readmeExamplesRemainAccurate() throws {
     let readmeURL = repositoryRoot.appendingPathComponent("README.md")
     let readme = try String(contentsOf: readmeURL, encoding: .utf8)
@@ -713,6 +719,7 @@ import Testing
     #expect(readme.contains("./restore-edge-session.sh --dry-run"))
     #expect(readme.contains("./restore-edge-session.sh --dedupe"))
     #expect(readme.contains("open TabAgain.xcodeproj"))
+    #expect(readme.contains("~/Library/Application Support/TabAgain/sessions/"))
     #expect(readme.contains("Allow your terminal app, or the packaged app if using the GUI version, to control Microsoft Edge."))
 }
 
