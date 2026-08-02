@@ -790,8 +790,8 @@ private struct SettingsView: View {
                     languageSection
                     restoreDefaultsSection
                     storageSection
-                    privacySafetySection
                     permissionsSection
+                    privacySafetySection
                 }
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .padding(.trailing, 4)
