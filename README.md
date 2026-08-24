@@ -6,9 +6,9 @@ Save the browser windows and tabs you want, then open them again later.
 
 保存你需要的浏览器窗口和标签页，以后再继续打开。
 
-TabAgain is being rebuilt with Electron and TypeScript. The new version works with a shared extension for **Microsoft Edge** and **Google Chrome**.
+TabAgain is built with Electron and TypeScript and uses one shared extension for **Microsoft Edge** and **Google Chrome**.
 
-TabAgain 正在使用 Electron 和 TypeScript 重构。新版通过同一个浏览器扩展连接 **Microsoft Edge** 和 **Google Chrome**。
+TabAgain 使用 Electron 和 TypeScript 构建，通过同一个浏览器扩展连接 **Microsoft Edge** 和 **Google Chrome**。
 
 [中文](#中文) · [English](#english) · [Releases](https://github.com/notforofficial/TabAgain/releases)
 
@@ -30,10 +30,19 @@ TabAgain 正在使用 Electron 和 TypeScript 重构。新版通过同一个浏�
 
 ### 当前状态
 
-- macOS Apple Silicon 构建已经通过自动化测试和本机启动检查。
+- 提供 macOS Apple Silicon 和 Windows 11 安装包。
 - Edge 与 Chrome 使用同一套 Manifest V3 扩展。
-- Windows 11 已在 Parallels 虚拟机中完成 Edge、Chrome、扩展连接和安装包测试；真实 Windows 硬件仍待验证。
-- 当前构建没有 Apple Developer 或 Windows 代码签名，Windows 安装包属于实验性预发布版本。
+- 当前安装包没有 Apple Developer 或 Windows 代码签名，系统可能显示安全提示。
+
+### 下载内容
+
+在 [Releases](https://github.com/notforofficial/TabAgain/releases/latest) 页面可以下载：
+
+- `TabAgain-2.0.0-arm64.dmg`：macOS Apple Silicon 安装包；
+- `TabAgain-2.0.0-windows-x64.exe`：Windows 11 x64 安装包；
+- `TabAgain-extension-v2.0.0.zip`：Edge 与 Chrome 共用的独立扩展包。
+
+正常安装时，应用安装包已经包含同一份扩展，可以直接在设置中点击 **Reveal Extension Folder**。独立扩展包主要用于手动安装、检查或重新加载扩展。解压后，在浏览器扩展管理页选择“加载解压缩的扩展”，并选择其中包含 `manifest.json` 的 `TabAgain-extension` 文件夹。扩展需要与正在运行的 TabAgain 应用连接，不能代替桌面应用独立保存或恢复会话。
 
 ### 第一次使用
 
@@ -104,6 +113,12 @@ macOS 本地应用和 DMG：
 ./build-dmg.sh
 ```
 
+独立浏览器扩展 ZIP：
+
+```zsh
+./build-extension-zip.sh
+```
+
 Windows 安装包需要在 Windows 上构建：
 
 ```powershell
@@ -130,10 +145,19 @@ It stores page titles, URLs, and window information. It is not a full backup of 
 
 ### Current status
 
-- The Apple Silicon macOS build passes automated tests and a local launch check.
+- macOS Apple Silicon and Windows 11 installers are available.
 - Edge and Chrome use the same Manifest V3 extension.
-- Windows 11 has been tested in Parallels with Edge, Chrome, extension connectivity, and the installer; real Windows hardware is still unverified.
-- Current builds are unsigned, and the Windows installer is an experimental prerelease.
+- Current installers are unsigned, so the operating system may show a security warning.
+
+### Downloads
+
+The [latest release](https://github.com/notforofficial/TabAgain/releases/latest) provides:
+
+- `TabAgain-2.0.0-arm64.dmg`: macOS Apple Silicon installer;
+- `TabAgain-2.0.0-windows-x64.exe`: Windows 11 x64 installer;
+- `TabAgain-extension-v2.0.0.zip`: standalone extension package shared by Edge and Chrome.
+
+The desktop installers already contain the same extension, so the normal setup is to click **Reveal Extension Folder** in Settings. The standalone ZIP is provided for manual installation, inspection, or reloading. Extract it, choose **Load unpacked** on the browser extensions page, and select the `TabAgain-extension` folder that contains `manifest.json`. The extension must connect to the running TabAgain desktop app and cannot save or restore sessions by itself.
 
 ### First-time setup
 
@@ -202,6 +226,12 @@ Build the local macOS app and DMG:
 ```zsh
 ./build-app.sh
 ./build-dmg.sh
+```
+
+Build the standalone browser-extension ZIP:
+
+```zsh
+./build-extension-zip.sh
 ```
 
 Build the Windows installer on Windows:

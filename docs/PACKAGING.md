@@ -77,10 +77,29 @@ pnpm run package:win
 
 electron-builder writes the NSIS installer under `release/`. The Native
 Messaging manifest is registered under the current user's Edge and Chrome
-registry keys. The installer and both browser connections have been tested in
-a Parallels Windows 11 virtual machine. Real Windows hardware remains
-unverified, so the Windows package should be published as an experimental,
-unsigned prerelease.
+registry keys. The installer is unsigned until Windows code-signing credentials
+are configured.
+
+## Build The Standalone Browser Extension
+
+From macOS, run:
+
+```zsh
+./build-extension-zip.sh
+```
+
+The script rebuilds the shared extension and creates:
+
+```text
+release/TabAgain-extension-v<version>.zip
+```
+
+The archive contains a top-level `TabAgain-extension/` folder with
+`manifest.json`, the compiled service worker, localized messages, and icons.
+After extracting it, choose **Load unpacked** in Edge or Chrome and select that
+folder. This is the same extension bundled with the desktop installers. It
+requires the running TabAgain desktop app and does not work as a standalone
+session manager.
 
 ## Icons
 

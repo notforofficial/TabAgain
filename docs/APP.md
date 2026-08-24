@@ -125,13 +125,15 @@ The extension name, description, and toolbar tooltip include the same eight
 languages and follow the Edge or Chrome interface language. A language selected
 only inside the desktop app does not override browser-owned extension UI.
 
+Release builds also provide the compiled unpacked extension as a standalone
+ZIP. It contains the same extension bundled with the desktop installers. The
+extension still requires the running TabAgain desktop app and its registered
+Native Messaging host.
+
 ## Non-Goals
 
 - no login-state backup or security-check bypass
 - no browser profile manipulation
 - no cloud sync or background monitoring
 - no automatic extension-store publishing in this phase
-- no claim of stable Windows release readiness until tested on real Windows hardware;
-  the current Windows package is an unsigned prerelease tested in a Parallels
-  Windows 11 virtual machine with Edge and Chrome
 - no signing or notarization without configured distribution credentials
