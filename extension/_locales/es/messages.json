@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Conexión de navegador TabAgain"
+  },
+  "extensionDescription": {
+    "message": "Conecta TabAgain con Microsoft Edge y Google Chrome. Solo lee ventanas, títulos de pestañas y URL cuando TabAgain lo solicita."
+  },
+  "actionTitle": {
+    "message": "Conexión de navegador TabAgain"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "TabAgain ブラウザー連携"
+  },
+  "extensionDescription": {
+    "message": "TabAgain を Microsoft Edge および Google Chrome に接続します。TabAgain が要求した場合にのみ、ウインドウ、タブのタイトル、URL を読み取ります。"
+  },
+  "actionTitle": {
+    "message": "TabAgain ブラウザー連携"
+  }
+}

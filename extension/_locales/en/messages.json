@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "TabAgain Browser Bridge"
+  },
+  "extensionDescription": {
+    "message": "Connects TabAgain to Microsoft Edge and Google Chrome. It reads window and tab titles and URLs only when TabAgain asks."
+  },
+  "actionTitle": {
+    "message": "TabAgain Browser Bridge"
+  }
+}

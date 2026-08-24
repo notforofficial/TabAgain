@@ -1,3 +1,0 @@
-"CFBundleDisplayName" = "TabAgain";
-"CFBundleName" = "TabAgain";
-"NSAppleEventsUsageDescription" = "TabAgain은 AppleScript를 사용하여 Microsoft Edge 창과 탭의 URL을 읽고 저장된 탭을 다시 엽니다.";

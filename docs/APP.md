@@ -1,104 +1,137 @@
-# TabAgain GUI App
+# TabAgain Application Architecture
 
 ## Goal
 
-Build a local-only macOS GUI for saving and reopening Microsoft Edge reading sessions while preserving the existing shell and AppleScript workflow. The user-facing app name is TabAgain; the CLI remains usable for debugging and automation.
+TabAgain is a local desktop utility for saving and reopening selected Microsoft
+Edge or Google Chrome windows and tabs. The current implementation uses:
 
-## MVP Scope
+- Electron for the macOS and Windows desktop shell
+- React and TypeScript for the user interface
+- one shared Manifest V3 extension for Edge and Chrome
+- Chromium Native Messaging plus a user-local IPC endpoint for communication
 
-- Show the app-managed sessions and logs directories.
-- Save the current Edge session by calling `save-edge-session.sh`.
-- List current Edge windows by calling `save-edge-session.sh --list-windows`.
-- Save selected Edge windows by stable Edge window ID, with `--windows 1,3` retained for CLI compatibility.
-- List saved session JSON files newest first.
-- Decode and show metadata: `createdAt`, `windowCount`, `tabCount`, `edgeVersion`, and `macOSVersion`.
-- Open selected tabs through a temporary filtered session JSON.
-- Open every tab in the selected session by calling `restore-edge-session.sh` with the original session JSON.
-- Expose restore options for `--dedupe` and `--window-placement`.
-- Expose the restore pacing option `--delay`.
-- Show clear status messages and retain stdout/stderr for error details.
+The old Swift, AppleScript, and shell implementation is retained in Git history
+but is not part of this branch's build.
 
-## Storage Locations
+## Components
 
-The GUI stores app-managed data under:
+### Desktop main process
+
+The Electron main process owns:
+
+- Application Support paths
+- settings and session JSON files
+- the local browser-bridge endpoint
+- Native Messaging host registration
+- safe IPC methods exposed to the renderer
+- app-managed Recently Deleted with restore, permanent deletion, and automatic cleanup after 7 days
+
+The renderer has no Node.js access. It uses a small, bundled preload API with
+`contextIsolation` and Electron sandboxing enabled.
+
+### Browser extension
+
+The same unpacked extension runs in Edge and Chrome. It has only these
+permissions:
+
+- `tabs`: list requested windows and their tab titles/URLs
+- `nativeMessaging`: communicate with the local TabAgain app
+- `system.display`: validate saved window positions against current displays
+
+The extension excludes incognito windows. It responds only to explicit desktop
+requests to list, capture, or reopen windows and tabs.
+
+### Local bridge
+
+The browser launches a bundled, headless Native Messaging host. On macOS, it
+runs through Electron's Node mode so browser reconnects do not launch the GUI or
+create another Dock icon. The host validates the fixed extension origin and relays framed JSON to
+the already-running desktop app through:
+
+- a mode-`0600` Unix-domain socket on macOS
+- a user-local named pipe on Windows
+
+No HTTP server, remote API, telemetry endpoint, or cloud service is used.
+
+## Workflows
+
+### Save Windows
+
+1. The app asks the selected connected browser for its normal windows.
+2. The user selects one or more stable browser window IDs.
+3. The extension captures only those windows.
+4. The desktop app validates and writes one session JSON file atomically.
+
+If a window ID becomes stale, saving fails and asks the user to refresh.
+
+### Open Saved Tabs
+
+The desktop app reads the saved JSON and either:
+
+- filters it to selected tab identities, or
+- sends the full session to the extension.
+
+The extension creates browser windows and tabs while applying the selected
+dedupe, exact delay, and window-placement settings. Delay is applied only
+between successfully opened tabs.
+
+## Storage
+
+On macOS:
 
 ```text
-~/Library/Application Support/TabAgain/sessions/
-~/Library/Application Support/TabAgain/logs/
-~/Library/Application Support/TabAgain/temporary-sessions/
+~/Library/Application Support/TabAgain/
+  sessions/
+  temporary-sessions/
+  extension/
+  native-host/
+  settings.json
 ```
 
-TabAgain writes new sessions, logs, and temporary restore files directly to this directory. The app does not include legacy-directory migration behavior.
+Windows uses Electron's per-user application-data directory. Session and
+settings data never live inside the application bundle.
 
-The CLI still defaults to repo-local `sessions/` and `logs/`. The GUI points the same scripts at Application Support using environment variables:
+The app currently creates a reserved `logs/` directory for compatibility but
+does not write user-facing log files there, so it is not shown in Settings.
 
-```text
-EDGE_READING_SESSION_SESSIONS_DIR
-EDGE_READING_SESSION_LOGS_DIR
-```
+Normal saves use schema `tabagain-session/v2`. The reader also accepts the
+earlier Edge Reading Session JSON shape so existing local sessions remain
+usable.
 
-User data must not be stored inside the `.app` bundle. Filtered selected-tab
-session files are removed after each open command; the Settings cleanup
-control remains available for leftovers from interrupted or older runs.
+## Security And Privacy
 
-## SwiftUI Implementation Approach
+TabAgain does not read, copy, export, or modify:
 
-The primary development project is `TabAgain.xcodeproj`, with:
+- cookies, passwords, tokens, or authentication state
+- `localStorage` or `sessionStorage`
+- browsing history or form contents
+- browser profile databases
+- page body content
 
-- `TabAgain`: the native SwiftUI macOS application target.
-- `TabAgainCore`: a native Xcode static library for session metadata, session listing, script location, and script execution helpers.
-- `TabAgainTests`: the native Xcode test target for metadata decoding, command construction, process output, and README examples.
+Restore actions reopen URLs and cannot bypass Cloudflare, CAPTCHA, MFA, SSO,
+VPN, proxy, or site risk checks.
 
-The app uses one build system only: the native Xcode project. Application,
-core, and test sources live in `TabAgain/`, `TabAgainCore/`, and
-`TabAgainTests/`. There is no Swift Package manifest or parallel SwiftPM build.
+Session files may contain sensitive URLs, query parameters, page titles, or
+local file paths. They should be treated as private. IPC inputs, session paths,
+browser identities, and message sizes are validated before use.
 
-Script execution uses `Process` with an executable URL and argument array. User input is passed as an argument, not interpolated into a shell command.
+## Supported UI Languages
 
-During development, the app locates scripts in the repository root. The Xcode resource build phase copies packaged scripts into:
+The renderer includes English, Simplified Chinese, Traditional Chinese,
+Japanese, Korean, French, Spanish, and Italian. The default follows the
+operating-system language; a local setting can override it.
 
-```text
-TabAgain.app/Contents/Resources/Scripts/
-```
+The extension name, description, and toolbar tooltip include the same eight
+languages and follow the Edge or Chrome interface language. A language selected
+only inside the desktop app does not override browser-owned extension UI.
 
-The current app code checks both locations.
+## Non-Goals
 
-## Permissions Model
-
-The app requests no unrelated permissions. macOS may ask for Automation permission when the app or terminal controls Microsoft Edge through AppleScript.
-
-The packaged app includes localized `InfoPlist.strings` files for every supported language. Custom SwiftUI text follows the language selected inside TabAgain immediately; macOS-owned menus and permission prompts follow the system-selected bundle localization and may require an app relaunch after a system language change.
-
-User-facing guidance should point to:
-
-```text
-System Settings -> Privacy & Security -> Automation
-```
-
-## Packaging Plan
-
-1. Build the shared `TabAgain` Xcode scheme in Release configuration.
-2. Let Xcode create the `.app` bundle, executable, Info.plist, and localized resources.
-3. Copy the existing shell and AppleScript files into `Contents/Resources/Scripts/` during the Xcode build.
-4. Copy the finished app into `dist/` and create a `.dmg` for personal distribution.
-5. Add Developer ID signing and notarization later if needed.
-
-See `docs/PACKAGING.md` for command examples.
-
-## Privacy Model
-
-The GUI does not add background networking, telemetry, analytics, cloud sync, or remote APIs. The Help menu has explicit commands that open the project's GitHub page or latest Release page in the user's default browser. It does not read Edge profile databases and does not access cookies, passwords, tokens, localStorage, sessionStorage, browsing history, or form contents.
-
-Delayed opening only changes URL opening pace. It does not bypass Cloudflare, CAPTCHA, MFA, SSO, VPN, proxy, or site risk checks.
-
-Session JSON and restore logs may still contain sensitive URLs, query parameters, page titles, or local file paths. Treat Application Support `sessions/` and `logs/` as private user data.
-
-## Non-Goals For v1
-
-- No cookie, token, localStorage, sessionStorage, or Edge profile backup.
-- No browser extension.
-- No cloud sync.
-- No background monitoring.
-- No login bypass, MFA bypass, CAPTCHA bypass, or institution policy bypass.
-- No full replacement of the shell/AppleScript workflow.
-- No polished signed/notarized release pipeline unless Developer ID credentials are already configured.
+- no login-state backup or security-check bypass
+- no browser profile manipulation
+- no cloud sync or background monitoring
+- no automatic extension-store publishing in this phase
+- no claim of stable Windows release readiness until tested on real Windows hardware;
+  the current Windows package is an unsigned prerelease tested in a Parallels
+  Windows 11 virtual machine with Edge and Chrome
+- no signing or notarization without configured distribution credentials

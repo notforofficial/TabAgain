@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Collegamento browser TabAgain"
+  },
+  "extensionDescription": {
+    "message": "Collega TabAgain a Microsoft Edge e Google Chrome. Legge finestre, titoli delle schede e URL solo quando TabAgain lo richiede."
+  },
+  "actionTitle": {
+    "message": "Collegamento browser TabAgain"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "TabAgain 浏览器连接"
+  },
+  "extensionDescription": {
+    "message": "将 TabAgain 与 Microsoft Edge 和 Google Chrome 连接。仅在 TabAgain 请求时读取窗口、标签页标题和 URL。"
+  },
+  "actionTitle": {
+    "message": "TabAgain 浏览器连接"
+  }
+}

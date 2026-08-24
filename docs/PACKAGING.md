@@ -1,165 +1,122 @@
-# Packaging Notes
+# Packaging TabAgain
 
-TabAgain now has a native Xcode project. Local app and DMG builds require a compatible full Xcode installation selected by `xcode-select`.
+TabAgain uses Electron and electron-builder. Xcode is not part of the current
+build.
 
-## Open In Xcode
+## Prerequisites
 
-From the repository root:
+The current development environment uses:
+
+- Node.js 24
+- pnpm 11
+- macOS Command Line Tools for `hdiutil` and `ditto`
+
+Install dependencies once from the repository root:
 
 ```zsh
-open TabAgain.xcodeproj
+pnpm install
 ```
 
-Choose the shared `TabAgain` scheme. Use Run to launch the app or Product -> Test to run the test target. Archive is available later when distribution signing is configured. The native Xcode project is the only app build system and owns the application, core-library, and test targets directly.
+The repository's `pnpm-workspace.yaml` allows the required Electron and
+esbuild install scripts and rejects the unused electron-winstaller script.
 
-## Build The .app
+## Validation
 
-From the repository root:
+```zsh
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+`pnpm build` compiles the Electron main process, bundles the sandboxed preload
+script, builds the React renderer, and builds the shared browser extension.
+
+## Build The macOS App
 
 ```zsh
 ./build-app.sh
 ```
 
-By default, packaging requires a clean working tree and an exact Git version
-tag on `HEAD`, such as `v1.1.0`. This prevents newer source code from being
-packaged with an older release version. To build uncommitted or untagged code
-for local development, set the version explicitly:
-
-```zsh
-APP_VERSION=1.0.1 ./build-app.sh
-```
-
-This script:
-
-- builds the shared `TabAgain` scheme in Xcode's Release configuration
-- passes the Git-derived version into the Xcode build
-- keeps DerivedData under `DerivedData/TabAgain/`
-- lets Xcode create the standard macOS app bundle and localized resources
-- copies the existing shell and AppleScript resources into `Contents/Resources/Scripts/`
-- copies `assets/AppIcon.icns` into `Contents/Resources/AppIcon.icns` when it exists
-- removes the previous `dist/TabAgain.app` and copies the finished Xcode product there
-
-Output:
+The helper runs `pnpm run package:dir`, finds the unpacked electron-builder
+product, and copies it to:
 
 ```text
 dist/TabAgain.app
 ```
 
-Run the app:
+The app bundle contains the browser extension under
+`Contents/Resources/extension/`. On first launch, TabAgain copies that folder
+to Application Support and registers the per-user Native Messaging host for
+Edge and Chrome.
 
-```zsh
-open "dist/TabAgain.app"
-```
-
-The first run may trigger macOS Automation permission. Allow the app to control Microsoft Edge.
-
-## App Icon
-
-To build the app with a custom icon, place a prepared macOS icon file at:
-
-```text
-assets/AppIcon.icns
-```
-
-The project keeps the original 1024 x 1024 artwork at
-`assets/AppIcon-source.png` and its provenance notes at `assets/ICON.md`.
-These files are for review and future editing; the build uses the prepared
-`.icns` file directly.
-
-If you already have a finished `.icns` icon from a macOS icon tool, use that file directly. The Xcode build phase copies it into the app bundle as:
-
-```text
-dist/TabAgain.app/Contents/Resources/AppIcon.icns
-```
-
-If `assets/AppIcon.icns` is missing, the app still builds and Xcode prints a warning that it is using no custom icon.
-
-Finder may cache old app icons. If a rebuilt app still appears with an old icon, rename the app bundle, move it to another folder, or relaunch Finder.
-
-## Create The .dmg
-
-From the repository root:
+## Build The DMG
 
 ```zsh
 ./build-dmg.sh
 ```
 
-For an uncommitted or untagged local development build, pass the same explicit
-version override used by `build-app.sh`:
-
-```zsh
-APP_VERSION=1.0.1 ./build-dmg.sh
-```
-
-This script calls `./build-app.sh`, removes any previous DMG, and creates:
+This rebuilds the app and creates:
 
 ```text
 dist/TabAgain.dmg
 ```
 
-It uses the readable volume name:
+The DMG is unsigned and intended for local testing. Finder and Dock may cache
+old icons after repeated local builds.
 
-```text
-TabAgain
+## Build On Windows
+
+Run the Windows build on a Windows machine:
+
+```powershell
+pnpm install
+pnpm typecheck
+pnpm test
+pnpm run package:win
 ```
 
-## Bundle Layout
+electron-builder writes the NSIS installer under `release/`. The Native
+Messaging manifest is registered under the current user's Edge and Chrome
+registry keys. The installer and both browser connections have been tested in
+a Parallels Windows 11 virtual machine. Real Windows hardware remains
+unverified, so the Windows package should be published as an experimental,
+unsigned prerelease.
 
-The generated app uses this layout:
+## Icons
 
-```text
-dist/TabAgain.app/
-  Contents/
-    Info.plist
-    MacOS/
-      TabAgain
-    Resources/
-      AppIcon.icns
-      en.lproj/InfoPlist.strings
-      zh-Hans.lproj/InfoPlist.strings
-      ...
-      Scripts/
-        save-edge-session.sh
-        restore-edge-session.sh
-        scripts/
-          save-edge-session.applescript
-          restore-edge-session.applescript
-```
+- macOS uses `assets/AppIcon.icns`
+- Windows uses `assets/AppIcon-source.png`
 
-Shell script executable permissions are applied by the Xcode resource build phase and verified by `build-app.sh`.
+The build uses these prepared assets directly and does not redesign the icon.
 
-## Personal Unsigned Usage
+## Packaging Security
 
-This is unsigned local-use packaging. Unsigned apps may show Gatekeeper warnings, especially after being copied between machines. For personal use on the same Mac, launching from Finder or `open` may be enough. If macOS blocks the app, use System Settings privacy/security controls for local apps you trust.
+The after-pack hook removes Electron's unused camera, microphone, Bluetooth,
+audio-capture, and permissive network declarations from the macOS Info.plist.
+It also removes Electron's default sample application archive.
 
-## Future Developer ID Signing And Notarization
+The packaged renderer keeps:
 
-Developer ID signing and notarization are future distribution steps. If Developer ID credentials are available later:
+- `sandbox: true`
+- `contextIsolation: true`
+- `nodeIntegration: false`
+- a restrictive Content Security Policy
 
-```zsh
-codesign --deep --force --options runtime \
-  --sign "Developer ID Application: Your Name (TEAMID)" \
-  "dist/TabAgain.app"
+## Signing And Distribution
 
-ditto -c -k --keepParent \
-  "dist/TabAgain.app" \
-  "dist/TabAgain.zip"
+Current packages are unsigned. Public macOS distribution should later add:
 
-xcrun notarytool submit \
-  "dist/TabAgain.zip" \
-  --keychain-profile "notary-profile" \
-  --wait
+- Developer ID Application signing
+- hardened runtime
+- Apple notarization and stapling
 
-xcrun stapler staple "dist/TabAgain.app"
-```
+Public Windows distribution should later add an appropriate code-signing
+certificate. Do not claim signed or trusted distribution until those steps are
+configured and verified.
 
-Do not attempt this unless signing identities and notarization credentials are already configured.
+## Why User Data Is Outside The App
 
-## Why Application Support
-
-Do not store sessions or logs inside the `.app` bundle:
-
-- Apps may be read-only after installation.
-- App updates replace the bundle and can delete bundled data.
-- User data lives under `~/Library/Application Support/TabAgain/`.
-- Keeping user data outside the bundle helps preserve the local-only privacy model and makes backup/removal behavior clearer.
+Sessions, settings, extension copies, and temporary restore files live under
+the current user's Application Support or AppData directory. Updates can
+replace the app without replacing user data, and no private session file is
+copied into an APP, DMG, or installer artifact.

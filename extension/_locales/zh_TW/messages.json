@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "TabAgain 瀏覽器連線"
+  },
+  "extensionDescription": {
+    "message": "將 TabAgain 與 Microsoft Edge 和 Google Chrome 連線。僅在 TabAgain 要求時讀取視窗、分頁標題和 URL。"
+  },
+  "actionTitle": {
+    "message": "TabAgain 瀏覽器連線"
+  }
+}

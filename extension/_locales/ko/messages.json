@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "TabAgain 브라우저 연결"
+  },
+  "extensionDescription": {
+    "message": "TabAgain을 Microsoft Edge 및 Google Chrome에 연결합니다. TabAgain이 요청할 때만 창, 탭 제목 및 URL을 읽습니다."
+  },
+  "actionTitle": {
+    "message": "TabAgain 브라우저 연결"
+  }
+}
