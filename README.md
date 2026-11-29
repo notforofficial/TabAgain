@@ -1,16 +1,12 @@
 # TabAgain
 
-🌐 **English, 简体中文, 繁體中文, 日本語, 한국어, Français, Español, Italiano**
+[简体中文](#中文) · [English](#english) · [下载最新版 / Download the latest release](https://github.com/notforofficial/TabAgain/releases/latest)
 
-Save the browser windows and tabs you want, then open them again later.
+把 Edge 或 Chrome 窗口里的标签页保存在本机，下次可以按原窗口全部打开，也可以只打开几页。
 
-保存你需要的浏览器窗口和标签页，以后再继续打开。
+Save Edge or Chrome tabs locally. Later, reopen them by window or pick just the pages you need.
 
-TabAgain is built with Electron and TypeScript and uses one shared extension for **Microsoft Edge** and **Google Chrome**.
-
-TabAgain 使用 Electron 和 TypeScript 构建，通过同一个浏览器扩展连接 **Microsoft Edge** 和 **Google Chrome**。
-
-[中文](#中文) · [English](#english) · [Releases](https://github.com/notforofficial/TabAgain/releases)
+**界面语言 / Interface languages** · English, 简体中文, 繁體中文, 日本語, 한국어, Français, Español, Italiano
 
 ---
 
@@ -18,70 +14,42 @@ TabAgain 使用 Electron 和 TypeScript 构建，通过同一个浏览器扩展�
 
 ### 它能做什么？
 
-如果你经常同时打开很多论文、数据库或出版社页面，TabAgain 可以：
+把一次文献检索中打开的论文、数据库和出版社页面保存为一个会话。你可以选择一个或多个窗口。重新打开时，原先在同一窗口的标签页会一起打开，各窗口内的标签顺序和活动标签页也会保留。你也可以从会话中只挑几页打开。
 
-- 保存一个或多个浏览器窗口；
-- 保留窗口分组、标签页顺序和活动标签页；
-- 从已保存的会话中，只打开现在需要的标签页；
-- 一次重新打开整个已保存会话；
-- 在 Edge 和 Chrome 之间选择要连接的浏览器。
+### 下载与安装
 
-它保存的是网页标题、URL 和窗口信息，不是浏览器账号的完整备份。
+从[最新发行版](https://github.com/notforofficial/TabAgain/releases/latest)下载适合你电脑的桌面安装包。两个安装包都已内置 Edge 和 Chrome 共用的扩展。
 
-### 当前状态
+| 平台 | v2.0.0 安装包 | 安装方法 |
+| --- | --- | --- |
+| macOS（Apple Silicon） | `TabAgain-2.0.0-arm64.dmg` | 打开 DMG，把 TabAgain 复制到“应用程序”，再启动应用。 |
+| Windows 11 x64 | `TabAgain-2.0.0-windows-x64.exe` | 运行安装程序，完成后启动 TabAgain。 |
 
-- 提供 macOS Apple Silicon 和 Windows 11 安装包。
-- Edge 与 Chrome 使用同一套 Manifest V3 扩展。
-- 当前安装包没有 Apple Developer 或 Windows 代码签名，系统可能显示安全提示。
-
-### 下载内容
-
-在 [Releases](https://github.com/notforofficial/TabAgain/releases/latest) 页面可以下载：
-
-- `TabAgain-2.0.0-arm64.dmg`：macOS Apple Silicon 安装包；
-- `TabAgain-2.0.0-windows-x64.exe`：Windows 11 x64 安装包；
-- `TabAgain-extension-v2.0.0.zip`：Edge 与 Chrome 共用的独立扩展包。
-
-正常安装时，应用安装包已经包含同一份扩展，可以直接在设置中点击 **Reveal Extension Folder**。独立扩展包主要用于手动安装、检查或重新加载扩展。解压后，在浏览器扩展管理页选择“加载解压缩的扩展”，并选择其中包含 `manifest.json` 的 `TabAgain-extension` 文件夹。扩展需要与正在运行的 TabAgain 应用连接，不能代替桌面应用独立保存或恢复会话。
+当前安装包未签名，系统可能显示安全提示。
 
 ### 第一次使用
 
-1. 打开 TabAgain。
-2. 点击 **Settings**。
-3. 点击 **Reveal Extension Folder**。
-4. 在 Edge 打开 `edge://extensions`，或在 Chrome 打开 `chrome://extensions`。
-5. 打开“开发人员模式”，点击“加载解压缩的扩展”，选择刚才显示的文件夹。
-6. 保持 TabAgain 运行。浏览器连接成功后，就可以刷新并保存窗口。
+1. 保持 TabAgain 运行，在 **设置 → 浏览器** 中点击 **打开扩展文件夹**。
+2. 在你要使用的浏览器打开扩展管理页（Edge 用 `edge://extensions`，Chrome 用 `chrome://extensions`）。开启开发人员模式，选择加载已解压的扩展，然后选中上一步打开的文件夹。
+3. 回到 **设置 → 浏览器**，确认对应的 Microsoft Edge 或 Google Chrome 旁显示 **已连接**。如果两者都已连接，在 **首选浏览器** 中选定这次要用的浏览器。
 
-浏览器扩展需要 `tabs`、`nativeMessaging` 和 `system.display` 权限，用于按你的操作读取窗口、标签页标题和 URL，以及恢复窗口位置。它不会读取网页正文或登录数据。
+**首次试用 · 保存两页，只打开一页**
 
-扩展使用与 TabAgain 应用一致的图标，并支持英语、简体中文、繁体中文、日语、韩语、法语、西班牙语和意大利语。扩展名称、说明和悬停提示会跟随 Edge 或 Chrome 的界面语言。
+1. 在这个浏览器里新开一个普通窗口，打开两个不同的 HTTPS 网页，例如一篇论文和它的期刊主页。无痕或 InPrivate 窗口不会列出，`chrome://extensions` 和 `edge://extensions` 这类浏览器内部页面在恢复时会跳过。
+2. 回到 TabAgain 的 **保存窗口**，输入会话名称“文献阅读”，点击 **刷新浏览器窗口**，只勾选刚才的窗口，再点击 **保存所选窗口**。应用应提示已保存 1 个窗口、2 个标签页。
+3. 在浏览器里关闭其中一页。在 TabAgain 切换到 **打开已存标签页**，找到刚保存的会话，只勾选刚关闭的那一页，点击 **打开所选标签页**。浏览器会在新窗口中打开这一页。以后要恢复整个会话时，点击 **打开全部标签页**。
 
-### 两个主要功能
+删除的会话会进入 **最近删除**，可在 7 天内恢复。到期后，TabAgain 会在运行时将其彻底删除。
 
-**Save Windows**
+**手动加载扩展（可选）**
 
-输入会话名称，刷新浏览器窗口，勾选要保存的窗口，然后保存。
+发行版另附 `TabAgain-extension-v2.0.0.zip`，供手动安装、检查或重新加载扩展。解压后，在浏览器扩展管理页选择包含 `manifest.json` 的 `TabAgain-extension` 文件夹。保存或恢复会话时，仍需保持 TabAgain 桌面应用运行。扩展名称和工具栏提示跟随浏览器的界面语言。
 
-**Open Saved Tabs**
+### 隐私与会话文件
 
-选择已保存会话后，可以只勾选并打开一部分标签页，也可以直接打开全部标签页。
+TabAgain 在本机保存页面标题、完整网址和窗口信息。如果网址本身含有临时授权码、访问令牌或签名参数，这些值也会写入会话文件。分享前请检查网址、页面标题和本地文件路径。
 
-删除的会话会进入 **最近删除**，7 天内可以恢复；到期后会在 TabAgain 运行时自动彻底删除。
-
-### 隐私边界
-
-TabAgain 不会读取、导出或修改：
-
-- Cookie、密码或登录令牌；
-- `localStorage` 或 `sessionStorage`；
-- 浏览历史和表单内容；
-- Edge 或 Chrome Profile 数据库；
-- 网站身份验证状态。
-
-它不能绕过 Cloudflare、CAPTCHA、MFA、SSO、VPN、代理或网站风险检查。恢复只是重新打开 URL。
-
-会话文件可能包含私人 URL、查询参数、页面标题或本地文件路径，请把它们当作私人文件。
+扩展使用 `tabs` 读取所选浏览器的窗口和标签页信息，使用 `nativeMessaging` 与桌面应用通信，并通过 `system.display` 获取恢复窗口位置所需的显示器信息。它不会读取网页正文，也不会访问浏览器的 Cookie、密码库、网站存储（`localStorage` 和 `sessionStorage`）、浏览历史、表单内容或配置文件数据库。重新打开页面时，浏览器和网站照常处理登录与访问检查。
 
 ### 数据位置
 
@@ -93,11 +61,11 @@ macOS：
 ~/Library/Application Support/TabAgain/temporary-sessions/
 ```
 
-Windows 使用当前用户的标准应用数据目录。用户数据不会写进应用安装包，也不会上传到云端。
+Windows 的会话保存在 `%APPDATA%\TabAgain\sessions`，同级目录 `recently-deleted` 和 `temporary-sessions` 分别存放最近删除的会话和临时会话。用户数据不会写进应用安装包，也不会上传到云端。
 
 ### 本地开发
 
-需要 Node.js、pnpm，以及已经下载好的项目依赖：
+桌面应用使用 Electron 和 TypeScript，Edge 和 Chrome 共用一个 Manifest V3 扩展。开发环境使用 Node.js 24 和 pnpm 11。在仓库根目录运行以下命令。
 
 ```zsh
 pnpm install
@@ -106,12 +74,7 @@ pnpm test
 pnpm build
 ```
 
-macOS 本地应用和 DMG：
-
-```zsh
-./build-app.sh
-./build-dmg.sh
-```
+在 macOS 上，运行 `./build-app.sh` 构建本地应用，或运行 `./build-dmg.sh` 同时构建应用和 DMG。
 
 独立浏览器扩展 ZIP：
 
@@ -133,70 +96,42 @@ pnpm run package:win
 
 ### What does it do?
 
-If you regularly keep many papers, databases, or publisher pages open, TabAgain can:
+Save the papers, database searches, and publisher pages from a research session. Choose one or more browser windows. When you reopen the session, tabs that shared a window reopen together. Each window keeps its tab order and active tab. You can also pick just a few pages to open.
 
-- save one or more browser windows;
-- preserve window grouping, tab order, and active tabs;
-- open only the tabs you currently need from a saved session;
-- reopen an entire saved session;
-- connect to either Edge or Chrome.
+### Download and install
 
-It stores page titles, URLs, and window information. It is not a full backup of your browser account.
+Download the desktop installer for your computer from the [latest release](https://github.com/notforofficial/TabAgain/releases/latest). Both installers include the extension shared by Microsoft Edge and Google Chrome.
 
-### Current status
+| Platform | v2.0.0 installer | Installation |
+| --- | --- | --- |
+| macOS (Apple Silicon) | `TabAgain-2.0.0-arm64.dmg` | Open the DMG, copy TabAgain to Applications, then launch it. |
+| Windows 11 x64 | `TabAgain-2.0.0-windows-x64.exe` | Run the installer, then launch TabAgain. |
 
-- macOS Apple Silicon and Windows 11 installers are available.
-- Edge and Chrome use the same Manifest V3 extension.
-- Current installers are unsigned, so the operating system may show a security warning.
-
-### Downloads
-
-The [latest release](https://github.com/notforofficial/TabAgain/releases/latest) provides:
-
-- `TabAgain-2.0.0-arm64.dmg`: macOS Apple Silicon installer;
-- `TabAgain-2.0.0-windows-x64.exe`: Windows 11 x64 installer;
-- `TabAgain-extension-v2.0.0.zip`: standalone extension package shared by Edge and Chrome.
-
-The desktop installers already contain the same extension, so the normal setup is to click **Reveal Extension Folder** in Settings. The standalone ZIP is provided for manual installation, inspection, or reloading. Extract it, choose **Load unpacked** on the browser extensions page, and select the `TabAgain-extension` folder that contains `manifest.json`. The extension must connect to the running TabAgain desktop app and cannot save or restore sessions by itself.
+The current installers are unsigned, so your operating system may show a security warning.
 
 ### First-time setup
 
-1. Open TabAgain.
-2. Open **Settings**.
-3. Click **Reveal Extension Folder**.
-4. Open `edge://extensions` in Edge or `chrome://extensions` in Chrome.
-5. Enable Developer mode, choose **Load unpacked**, and select the revealed folder.
-6. Keep TabAgain running. Once the browser connects, refresh and save your windows.
+1. Keep TabAgain running. In **Settings → Browser**, click **Open Extension Folder**.
+2. Open the extensions page in the browser you want to use (`edge://extensions` in Edge or `chrome://extensions` in Chrome). Enable **Developer mode**, click **Load unpacked**, and select the folder from step 1.
+3. Return to **Settings → Browser** and check that **Connected** appears next to Microsoft Edge or Google Chrome. If both are connected, set **Preferred browser** to the one you want to use.
 
-The extension uses the `tabs`, `nativeMessaging`, and `system.display` permissions to read window/tab titles and URLs when you ask, and to restore window placement. It does not read page contents or sign-in data.
+**Try saving two pages and reopening just one**
 
-The extension uses the same icon as the TabAgain app and supports English, Simplified Chinese, Traditional Chinese, Japanese, Korean, French, Spanish, and Italian. Its name, description, and toolbar tooltip follow the Edge or Chrome interface language.
+1. Open a new regular window in that browser with two different HTTPS pages, such as a paper and its journal’s homepage. TabAgain excludes Incognito and InPrivate windows and skips internal pages such as `chrome://extensions` and `edge://extensions` when reopening tabs.
+2. In **Save Windows**, enter “Literature review” as the session name, click **Refresh browser windows**, select only the new window, and click **Save Selected Windows**. The app should report that it saved 1 window and 2 tabs.
+3. Close one of those tabs in the browser. In TabAgain, choose **Open Saved Tabs**, find the session you just saved, select only the page you closed, and click **Open Selected Tabs**. That page should open in a new window. To restore the whole session later, choose **Open All Tabs**.
 
-### Two main workflows
+Deleted sessions go to **Recently Deleted**, where you can restore them for 7 days. TabAgain permanently removes expired items while it is running.
 
-**Save Windows**
+**Optional manual extension setup**
 
-Enter a session name, refresh browser windows, select the windows you want, and save them.
+The release also provides `TabAgain-extension-v2.0.0.zip` for manual installation, inspection, or reloading. Extract it and use **Load unpacked** to select the `TabAgain-extension` folder containing `manifest.json`. Keep the TabAgain desktop app running when saving or reopening a session. The extension name and toolbar tooltip follow the browser’s interface language.
 
-**Open Saved Tabs**
+### Privacy and session files
 
-Choose a saved session, then open selected tabs or reopen all tabs.
+TabAgain stores page titles, full URLs, and window information on your computer. If a URL contains a temporary authorization code, access token, or signature, the session file includes that value. Check URLs, page titles, and local file paths before sharing a session file.
 
-Deleted sessions go to **Recently Deleted**, where they can be restored for 7 days. TabAgain permanently removes expired items while it is running.
-
-### Privacy boundary
-
-TabAgain does not read, export, or modify:
-
-- cookies, passwords, or login tokens;
-- `localStorage` or `sessionStorage`;
-- browsing history or form contents;
-- Edge or Chrome profile databases;
-- website authentication state.
-
-It cannot bypass Cloudflare, CAPTCHA, MFA, SSO, VPN, proxy, or site risk checks. Restore actions only reopen URLs.
-
-Session files may contain private URLs, query parameters, page titles, or local file paths. Treat them as private files.
+The extension uses `tabs` to read window and tab information from the selected browser, `nativeMessaging` to communicate with the desktop app, and `system.display` to get the display information it needs to restore window positions. It does not read page contents or access browser cookies, password stores, site storage (`localStorage` or `sessionStorage`), browsing history, form contents, or profile databases. When a page reopens, the browser and the website handle sign-in and access checks as usual.
 
 ### Data location
 
@@ -208,11 +143,11 @@ On macOS:
 ~/Library/Application Support/TabAgain/temporary-sessions/
 ```
 
-Windows uses the current user's standard application-data directory. User data is not stored inside the app bundle and is not uploaded to a cloud service.
+On Windows, saved sessions are in `%APPDATA%\TabAgain\sessions`. The adjacent `recently-deleted` and `temporary-sessions` folders hold deleted and temporary sessions. User data is not stored inside the app bundle and is not uploaded to a cloud service.
 
 ### Local development
 
-Install Node.js, pnpm, and the project dependencies, then run:
+The desktop app uses Electron and TypeScript, with one Manifest V3 extension for Edge and Chrome. The development environment uses Node.js 24 and pnpm 11. Run these commands from the repository root.
 
 ```zsh
 pnpm install
@@ -221,12 +156,7 @@ pnpm test
 pnpm build
 ```
 
-Build the local macOS app and DMG:
-
-```zsh
-./build-app.sh
-./build-dmg.sh
-```
+On macOS, run `./build-app.sh` to build the app, or `./build-dmg.sh` to build both the app and the DMG.
 
 Build the standalone browser-extension ZIP:
 
