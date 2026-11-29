@@ -2,9 +2,9 @@
 
 [简体中文](#中文) · [English](#english) · [下载最新版 / Download the latest release](https://github.com/notforofficial/TabAgain/releases/latest)
 
-把 Edge 或 Chrome 窗口里的标签页保存在本机，下次可以按原窗口全部打开，也可以只打开几页。
+在本地保存 Edge 或 Chrome 的窗口和标签页，方便下次重新打开。
 
-Save Edge or Chrome tabs locally. Later, reopen them by window or pick just the pages you need.
+Save and reopen Edge or Chrome windows and tabs locally.
 
 **界面语言 / Interface languages** · English, 简体中文, 繁體中文, 日本語, 한국어, Français, Español, Italiano
 
