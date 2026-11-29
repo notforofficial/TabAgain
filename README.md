@@ -2,7 +2,7 @@
 
 [简体中文](#中文) · [English](#english) · [下载最新版 / Download the latest release](https://github.com/notforofficial/TabAgain/releases/latest)
 
-在本地保存 Edge 或 Chrome 的窗口和标签页，方便下次重新打开。
+在本地保存并重新打开 Edge 或 Chrome 的窗口和标签页。
 
 Save and reopen Edge or Chrome windows and tabs locally.
 
